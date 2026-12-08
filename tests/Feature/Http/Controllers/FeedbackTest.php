@@ -64,21 +64,28 @@ class FeedbackTest extends TestCase
     public function testSend_mailContent()
     {
         /** @var User $user */
-        $user = factory(User::class)->create(['enabled' => true]);
+        $user = factory(User::class)->create([
+            'enabled'    => true,
+            'first_name' => "D'Arcy",
+            'last_name'  => "O'Kon",
+        ]);
 
-        $message = 'Lorem ipsum dolor sit amet';
+        $message = 'Lorem ipsum & "dolor" <sit> amet';
         $userAgent = 'Fake User Agent';
 
         $mailable = new Feedback($user, $message, $userAgent);
 
         $mailable->assertSeeInHtml(config('app.feedback_recipients'));
-        $mailable->assertSeeInHtml($user->first_name);
-        $mailable->assertSeeInHtml($user->last_name);
+        // escaped once: the markdown renderer turns &#039; back into '
+        $mailable->assertSeeInHtml("D'Arcy O'Kon", false);
         $mailable->assertSeeInHtml($user->email);
         $mailable->assertSeeInHtml(config('app.name'));
         $mailable->assertSeeInHtml('Feedback');
         $mailable->assertSeeInHtml('Message');
-        $mailable->assertSeeInHtml($message);
+        $mailable->assertSeeInHtml('Lorem ipsum &amp; "dolor" &lt;sit&gt; amet', false);
+        $mailable->assertDontSeeInHtml('&amp;amp;', false);
+        $mailable->assertDontSeeInHtml('&amp;#039;', false);
+        $mailable->assertDontSeeInHtml('&amp;lt;', false);
 
         $mailable->assertSeeInHtml('Meta');
         $mailable->assertSeeInHtml($userAgent);

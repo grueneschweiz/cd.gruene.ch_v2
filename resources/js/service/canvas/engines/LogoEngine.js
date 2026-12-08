@@ -13,10 +13,19 @@ export default class LogoEngine extends SubEngine {
     _styleSet;
 
     _currentStyleSet;
+    _layerFactory;
 
-
-    constructor(events, canvas, drawingContext) {
+    /**
+     * @param {EngineEvents} events
+     * @param {HTMLCanvasElement} canvas
+     * @param {CanvasRenderingContext2D} drawingContext
+     * @param {function(HTMLCanvasElement, CanvasRenderingContext2D): LogoLayer|null} layerFactory
+     *     creates the layer, if it doesn't depend on the style set
+     */
+    constructor(events, canvas, drawingContext, layerFactory = null) {
         super(events, canvas, drawingContext);
+
+        this._layerFactory = layerFactory;
 
         this._events.on('_logoImage', value => this._setProperty('_logoImage', value));
         this._events.on('_logoType', value => this._setProperty('_logoType', value));
@@ -87,6 +96,11 @@ export default class LogoEngine extends SubEngine {
     }
 
     _setLayer() {
+        if (this._layerFactory) {
+            this._layer = this._layer || this._layerFactory(this._canvas, this._context);
+            return;
+        }
+
         if (this._currentStyleSet === this._styleSet) {
             return;
         }

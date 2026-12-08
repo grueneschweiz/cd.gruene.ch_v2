@@ -1,5 +1,6 @@
 import UserIndex from './components/pages/UserIndex.vue';
 import ImageCreate from './components/pages/ImageCreate.vue';
+import CampaignPostCreate from "./components/pages/CampaignPostCreate.vue";
 import GroupIndex from "./components/pages/GroupIndex";
 import LogoIndex from "./components/pages/LogoIndex";
 import ImageGallery from "./components/pages/ImageGallery";
@@ -19,6 +20,11 @@ export const routes = [
         component: ImageGallery,
         props: (route) => ({query: route.query.q}),
         name: 'gallery'
+    },
+    {
+        path: '/images/campaign',
+        component: CampaignPostCreate,
+        name: 'campaignPost',
     },
     {
         path: '/admin/users/create',

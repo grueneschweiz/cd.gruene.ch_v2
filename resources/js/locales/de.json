@@ -2,6 +2,7 @@
     "route": {
         "gallery": "Galerie",
         "create_image": "Bild erstellen",
+        "campaign_post": "Wahlkampf-Post",
         "settings": "Einstellungen",
         "users": "Benutzer",
         "groups": "Gruppen",
@@ -161,6 +162,7 @@
             "logoDefaultSelected": "Vorausgewählt",
             "logoRemove": "Logo entfernen",
             "logoDefaultSaveFailed": "Logo konnte nicht gespeichert werden. Bitte erneut versuchen.",
+            "logoLoadingFailed": "Das Logo konnte nicht geladen werden. Versuche es erneut oder wähle ein anderes Logo.",
             "userHasNoLogos": "Oh là là, dir wurde noch kein Logo zugewiesen. Bitte das Sekretariat dies zu tun.",
             "format": "Format",
             "formatDigital": "Digital",
@@ -244,6 +246,7 @@
             "copyOptional": "(optional)",
             "imageCopyInfo": "© Foto: {photographer}",
             "generate": "Bild generieren",
+            "privateNotice": "Wahlkampf-Posts sind privat: Sie erscheinen nicht in der Galerie und nur du kannst sie herunterladen.",
             "save": "Bild speichern",
             "placeholderDisabledSave": "Ersetze den Hintergrund des Bildes, um das Bild zu speichern.",
             "sizes": {
@@ -256,6 +259,7 @@
                 "video": "Video (Full HD)",
                 "twFeed": "Twitter Feed Bild",
                 "instaPost": "Instagram Post",
+                "instaPortrait": "Instagram Hochformat (3:4)",
                 "instaStory": "Instagram Story",
                 "custom": "Eigene Grösse",
                 "a6": "A6",
@@ -308,6 +312,41 @@
                 "saving": "Speichern...",
                 "invalid": "Ui, bitte überprüfe obiges Formular nochmals.",
                 "savingFailed": "Die rechtliche Angaben konnten nicht gespeichert werden. Bitte erneut versuchen."
+            }
+        },
+        "campaign": {
+            "title": "Wahlkampf-Post erstellen",
+            "photo": "Foto",
+            "photoUpload": "Foto hochladen",
+            "photoChange": "Foto ändern",
+            "photoMissing": "Lade ein Foto hoch, um den Post zu erstellen.",
+            "sampleText": "Für eine Zukunft, in der Klima, Natur und Menschen zählen.",
+            "sampleName": "Vorname Nachname",
+            "textMissing": "Gib ein Zitat und deinen Namen ein, um den Post zu erstellen.",
+            "text": "Zitat",
+            "textPlaceholder": "Warum sollen die Leute dich wählen?",
+            "textHelp": "Die Anführungszeichen «» werden automatisch ergänzt.",
+            "tooMuchText": "Der Text hat keinen Platz. Kürze ihn oder wähle ein höheres Format.",
+            "name": "Name",
+            "subline": "Zweite Zeile",
+            "sublineOptional": "optional, z.B. Kandidatin für den Nationalrat",
+            "bubble": "Sprechblase",
+            "bubbleShow": "Sprechblase anzeigen",
+            "bubbleLanguage": "Sprache",
+            "bubbleLoadingFailed": "Die Sprechblase konnte nicht geladen werden.",
+            "dragHelp": "Ziehe das Band und das Foto in die Position deiner Wahl.",
+            "dragHelpBanner": "Ziehe das Band in die Position deiner Wahl.",
+            "sizes": {
+                "square": "Quadratisch 1:1",
+                "instaPost": "Hochformat 4:5",
+                "instaPortrait": "Hochformat 3:4",
+                "instaStory": "Story 9:16"
+            },
+            "sizeHints": {
+                "square": "1080 × 1080 px · Instagram, Facebook, LinkedIn",
+                "instaPost": "1080 × 1350 px · Instagram, Facebook, LinkedIn",
+                "instaPortrait": "1080 × 1440 px · Instagram-Raster",
+                "instaStory": "1080 × 1920 px · Instagram, TikTok, Snapchat"
             }
         },
         "gallery": {

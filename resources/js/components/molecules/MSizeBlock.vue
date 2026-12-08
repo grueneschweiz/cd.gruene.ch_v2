@@ -1,7 +1,7 @@
 <template>
     <div class="form-group">
         <div id="image-size" class="row no-gutters">
-            <div :class="{'col-sm-6': !rotatable, 'col-sm-5': rotatable}"
+            <div :class="{'col-sm-6': !rotatable && !hideDimensions, 'col-sm-5': rotatable && !hideDimensions}"
                  class="col-12"
             >
                 <label
@@ -17,8 +17,10 @@
                         required="true"
                         @input="setSize($event)"/>
                 </div>
+                <small v-if="hint" class="d-block">{{ hint }}</small>
             </div>
-            <template v-if="isMediaScreen">
+            <template v-if="hideDimensions"></template>
+            <template v-else-if="isMediaScreen">
                 <AImageSize
                     v-model.number="width"
                     :class="{'col-6': !rotatable, 'col-5': rotatable}"
@@ -58,7 +60,7 @@
                     class="col-sm-3 pl-1 pl-sm-2"
                 />
             </template>
-            <div class="col-2 col-sm-1 pl-1 pl-sm-2">
+            <div v-if="!hideDimensions" class="col-2 col-sm-1 pl-1 pl-sm-2">
                 <button
                     v-if="rotatable"
                     id="rotateBtn"
@@ -93,10 +95,10 @@
 </template>
 
 <script>
+import CanvasStoreMixin, {mapCanvasGetters} from "../../mixins/CanvasStoreMixin";
 import {ModelSelect} from 'vue-search-select'
 import {CanvasMaxSideLen, HugeImageSurfaceLimit, Inch2mm, Media, StyleSetTypes} from "../../service/canvas/Constants";
 import {ImageSizeIds, ImageSizes} from "../../service/canvas/ImageSizes";
-import {mapGetters} from "vuex";
 import AImageSize from "../atoms/AImageSize.vue";
 
 const minSize = 100
@@ -104,7 +106,41 @@ const maxSize = CanvasMaxSideLen
 
 export default {
     name: "MSizeBlock",
+    mixins: [CanvasStoreMixin],
     components: {AImageSize, ModelSelect},
+
+    props: {
+        /**
+         * Offer only these sizes (ImageSizeIds). If not set, the sizes are
+         * filtered by media and style set.
+         */
+        sizeIds: {
+            type: Array,
+            default: null,
+        },
+        /**
+         * Use other labels than the default ones: {[ImageSizeId]: translationKey}
+         */
+        labelKeys: {
+            type: Object,
+            default: () => ({}),
+        },
+        /**
+         * Help text below the select for the selected size:
+         * {[ImageSizeId]: translationKey}
+         */
+        hintKeys: {
+            type: Object,
+            default: () => ({}),
+        },
+        /**
+         * Hide the width and height fields, e.g. if only fixed sizes are offered.
+         */
+        hideDimensions: {
+            type: Boolean,
+            default: false,
+        },
+    },
 
     data() {
         return {
@@ -117,13 +153,13 @@ export default {
     },
 
     computed: {
-        ...mapGetters({
-            styleSet: "canvas/getStyleSet",
-            logoId: 'canvas/getLogoId',
-            format: 'canvas/getFormat',
-            resolution: 'canvas/getResolution',
-            sizeSelected: 'canvas/getSelectedImageSize',
-            media: 'canvas/getMedia',
+        ...mapCanvasGetters({
+            styleSet: 'getStyleSet',
+            logoId: 'getLogoId',
+            format: 'getFormat',
+            resolution: 'getResolution',
+            sizeSelected: 'getSelectedImageSize',
+            media: 'getMedia',
         }),
 
         sizeIdSelected: {
@@ -132,17 +168,23 @@ export default {
             },
             set(value) {
                 const size = ImageSizes.find(el => el.id === value);
-                this.$store.commit('canvas/setSelectedImageSize', size);
+                this.canvasCommit('setSelectedImageSize', size);
             }
         },
 
         rotated: {
             get() {
-                return this.$store.getters['canvas/getRotated'];
+                return this.canvasGetter('getRotated');
             },
             set(value) {
-                this.$store.commit('canvas/setRotated', value);
+                this.canvasCommit('setRotated', value);
             }
+        },
+
+        hint() {
+            const key = this.hintKeys[this.sizeIdSelected];
+
+            return key ? this.$t(key) : null;
         },
 
         rotatable() {
@@ -150,16 +192,19 @@ export default {
         },
 
         sizes() {
-            return ImageSizes
-                .filter(
-                    size => size.media === this.media
-                )
-                .filter(
-                    size => !size.excludeStyleSets.find(styleSet => styleSet === this.styleSet)
-                )
-                .map(
-                    size => ({value: size.id, text: this.$t(size.labelKey)})
-                );
+            const available = this.sizeIds
+                ? ImageSizes.filter(size => this.sizeIds.includes(size.id))
+                : ImageSizes
+                    .filter(
+                        size => size.media === this.media
+                    )
+                    .filter(
+                        size => !size.excludeStyleSets.find(styleSet => styleSet === this.styleSet)
+                    );
+
+            return available.map(
+                size => ({value: size.id, text: this.$t(this.labelKeys[size.id] || size.labelKey)})
+            );
         },
 
         widthMM: {
@@ -271,12 +316,12 @@ export default {
     watch: {
         width() {
             const width = this.sanitizeSize(this.width)
-            this.$store.commit('canvas/setImageWidth', width)
+            this.canvasCommit('setImageWidth', width)
         },
 
         height() {
             const height = this.sanitizeSize(this.height)
-            this.$store.commit('canvas/setImageHeight', height)
+            this.canvasCommit('setImageHeight', height)
         },
 
         styleSet(newVal) {

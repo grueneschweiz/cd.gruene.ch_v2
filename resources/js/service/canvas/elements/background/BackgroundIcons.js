@@ -53,4 +53,4 @@ export default class BackgroundIcons extends BackgroundImage {
 
 // Avoid drawing the BackgroundImage before iconsBackground is available
 BackgroundIcons.prototype.iconsImage = new Image();
-BackgroundIcons.prototype.iconsImage.src = 'images/iconsBackground.png';
+BackgroundIcons.prototype.iconsImage.src = '/images/iconsBackground.png';

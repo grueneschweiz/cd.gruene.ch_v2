@@ -13,16 +13,28 @@
 </template>
 
 <script>
+    import CanvasStoreMixin from "../../mixins/CanvasStoreMixin";
     export default {
         name: "MCopyright",
+        mixins: [CanvasStoreMixin],
+
+        props: {
+            /**
+             * Use the photographer as originator in the legal form.
+             */
+            syncLegal: {
+                type: Boolean,
+                default: true,
+            },
+        },
 
         computed: {
             copyrightText: {
                 get() {
-                    return this.$store.getters['canvas/getCopyrightText'];
+                    return this.canvasGetter('getCopyrightText');
                 },
                 set(value) {
-                    this.$store.dispatch('canvas/setCopyrightText', value);
+                    this.canvasDispatch('setCopyrightText', value);
                 }
             },
         },
@@ -35,7 +47,9 @@
 
         watch: {
             copyrightText(val) {
-                this.updateLegalOriginator(val);
+                if (this.syncLegal) {
+                    this.updateLegalOriginator(val);
+                }
             },
         }
     }

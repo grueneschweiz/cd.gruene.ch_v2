@@ -9,7 +9,10 @@ import groups from "./modules/groups";
 import counter from "./modules/counter";
 import legal from "./modules/legal";
 import logos from "./modules/logos";
-import canvas from "./modules/canvas";
+import canvas, {createCanvasModule} from "./modules/canvas";
+import campaign from "./modules/campaign";
+import {BackgroundTypes, Formats} from "../service/canvas/Constants";
+import {ImageSizeIds, ImageSizes} from "../service/canvas/ImageSizes";
 
 Vue.use(Vuex);
 
@@ -24,6 +27,14 @@ export const store = new Vuex.Store({
         logosManageable: logos('manageable'),
         logosUsable: logos('usable'),
         legal,
-        canvas
+        canvas,
+        // the campaign post has its own image state, see OCampaignPost
+        campaignCanvas: createCanvasModule({
+            selectedImageSize: ImageSizes.find(size => size.id === ImageSizeIds.instaPost),
+            backgroundType: BackgroundTypes.placeholder,
+            format: Formats.digital,
+            hasBorder: false,
+        }),
+        campaign,
     }
 });

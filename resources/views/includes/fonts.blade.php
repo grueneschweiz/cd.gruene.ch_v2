@@ -12,5 +12,10 @@
             font-family: 'SanukBold';
             src: url('{{ route('fonts', 'SanukOT-Bold.otf') }}');
         }
+
+        @font-face {
+            font-family: 'SanukRegular';
+            src: url('{{ route('fonts', 'SanukOT-Regular.otf') }}');
+        }
     </style>
 @endauth

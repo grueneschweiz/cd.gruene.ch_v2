@@ -3,6 +3,8 @@
         :title="$t('images.create.generating')"
         @close="$emit('close', $event)"
     >
+        <p v-if="profile.private" class="small">{{$t('images.create.privateNotice')}}</p>
+
         <p v-if="uploadStatus < 100">
             {{$t('images.create.waitPlease')}}
             <span v-if="showLegalCheck && !legalFormHidden">{{$t('images.create.legal.announce')}}</span>
@@ -42,18 +44,23 @@
 <script>
 import {
     BackgroundTypes,
-    Formats,
     HugeImageJpegQuality,
     HugeImageSurfaceLimit,
-    Media, RegularImageQuality
+    RegularImageQuality
 } from "../../service/canvas/Constants";
+import {
+    downloadExtension,
+    downloadUrl,
+    finalMetaPayload,
+    hasRawUpload,
+    rawMetaPayload
+} from "../../service/save/SaveProfiles";
     import Api from "../../service/Api";
     import ImageUpload from "../../service/ImageUpload";
     import SnackbarMixin from "../../mixins/SnackbarMixin";
     import ODialog from "../organisms/ODialog";
     import MLegalForm from "../molecules/MLegalForm";
     import UnauthorizedHandlerMixin from "../../mixins/UnauthorizedHandlerMixin";
-    import {mapGetters} from "vuex";
 
     const metaUploadProgress = 5;
     const legalUploadProgress = 5;
@@ -86,43 +93,60 @@ import {
             imageData: {
                 required: true,
                 type: Object
-            }
+            },
+            /**
+             * What and how to save. See SaveProfiles.js
+             */
+            request: {
+                required: true,
+                type: Object
+            },
         },
 
 
         computed: {
-            ...mapGetters({
-                logoId: 'canvas/getLogoId',
-                rawImage: 'canvas/getBackgroundImage',
-                rawImageMimeType: 'canvas/getBackgroundImageMimeType',
-                backgroundType: 'canvas/getBackgroundType',
-                bleed: 'canvas/getBleed',
-                colorEncoding: 'canvas/getColorEncoding',
-                resolution: 'canvas/getResolution',
-                media: 'canvas/getMedia',
-                format: 'canvas/getFormat',
-            }),
+            profile() {
+                return this.request.profile;
+            },
 
-            backgroundImageId: {
-                get() {
-                    return this.$store.getters['canvas/getBackgroundImageId']
-                },
-                set(value) {
-                    this.$store.dispatch('canvas/setBackgroundImageId', value)
-                }
+            logoId() {
+                return this.request.logoId;
+            },
+
+            backgroundType() {
+                return this.request.backgroundType;
+            },
+
+            bleed() {
+                return this.request.bleed;
+            },
+
+            resolution() {
+                return this.request.resolution;
             },
 
             keywords() {
-                return this.$store.getters['canvas/getBars']
-                    .map(bar => bar.text)
-                    .reduce((concatenated, barText) => concatenated + ' ' + barText, '')
-                    .trim()
+                return this.request.keywords;
+            },
+
+            format() {
+                return this.request.download.format;
+            },
+
+            rawImage() {
+                return this.request.raw?.image || null;
+            },
+
+            rawImageMimeType() {
+                return this.request.raw?.mimeType || null;
+            },
+
+            backgroundImageId() {
+                return this.request.raw?.reuseId || null;
             },
 
             hasRawImage() {
-                return this.backgroundType === BackgroundTypes.image
-                    && this.rawImage
-                    && !this.backgroundImageId;
+                return hasRawUpload(this.request);
             },
 
             uploadImagesTotalWeight() {
@@ -183,20 +207,12 @@ import {
             },
 
             downloadLink() {
-                if (!this.finalImageSrc) {
-                    return null;
-                }
-
-                const url = new URL(this.finalImageSrc);
-                url.searchParams.append('format', this.downloadImageFileExtension);
-                url.searchParams.append('color_profile', this.colorEncoding);
-                url.searchParams.append('bleed', this.format === Formats.printProfessional ? '1' : '0');
-
-                if (Media.print === this.media) {
-                    url.searchParams.append('resolution', this.resolution);
-                }
-
-                return url.href
+                return downloadUrl(
+                    this.finalImageSrc,
+                    this.request.download,
+                    this.resolution,
+                    this.downloadImageFileExtension
+                );
             },
 
             filenameDownload() {
@@ -208,11 +224,7 @@ import {
             },
 
             downloadImageFileExtension() {
-                if (this.format === Formats.digital) {
-                    return this.finalImageFileExtension;
-                }
-
-                return 'pdf';
+                return downloadExtension(this.format, this.finalImageFileExtension);
             }
         },
 
@@ -250,7 +262,7 @@ import {
                 let upload;
 
                 if (this.hasRawImage) {
-                    this.showLegalCheck = true;
+                    this.showLegalCheck = this.profile.legal;
                     upload = this.uploadRawImage()
                         .then(() => this.resolveUpload(this.imageData.originalId))
                         .then(() => this.uploadFinalImage());
@@ -324,16 +336,17 @@ import {
                     originalId = this.imageData.originalId;
                 }
 
-                const payload = {
-                    logo_id: this.logoId,
-                    background: this.backgroundType,
-                    type: 'final',
-                    original_id: originalId,
-                    filename: this.imageData.filenameFinal,
+                const payload = finalMetaPayload({
+                    profile: this.profile,
+                    logoId: this.logoId,
+                    backgroundType: this.backgroundType,
                     keywords: this.keywords,
                     bleed: this.bleed,
                     resolution: this.resolution,
-                };
+                }, {
+                    filename: this.imageData.filenameFinal,
+                    originalId,
+                });
 
                 const cb = resp => this.finalImageSrc = resp.data.src;
 
@@ -360,12 +373,10 @@ import {
             },
 
             uploadRawImageMeta() {
-                const payload = {
-                    background: this.backgroundType,
-                    type: 'raw',
-                    filename: this.imageData.filenameRaw,
+                const payload = rawMetaPayload({
+                    backgroundType: this.backgroundType,
                     keywords: this.keywords,
-                };
+                }, this.imageData.filenameRaw);
 
                 const cb = resp => this.imageData.originalId = resp.data.id;
 
@@ -390,8 +401,13 @@ import {
             },
 
             setImageReuse() {
-                if (this.backgroundType === BackgroundTypes.image && this.imageData.originalId) {
-                    this.backgroundImageId = this.imageData.originalId;
+                if (this.profile.reuseOriginal
+                    && this.backgroundType === BackgroundTypes.image
+                    && this.imageData.originalId
+                ) {
+                    // let the editor reuse the uploaded original, so it isn't
+                    // uploaded again if the user generates another image.
+                    this.$emit('original-saved', this.imageData.originalId);
                 }
             },
 

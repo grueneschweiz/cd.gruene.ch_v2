@@ -2,13 +2,15 @@
     <div>
         <MHeader>{{$t('images.create.title')}}</MHeader>
         <OImagery
-            @save="imageData = $event"
+            @save="onSave"
             :bgImageId="bgImageId"
         />
 
         <OImageDialog
             :image-data="imageData"
-            @close="imageData = null"
+            :request="saveRequest"
+            @close="onClose"
+            @original-saved="onOriginalSaved"
             v-if="imageData"
         />
     </div>
@@ -25,7 +27,8 @@
 
         data() {
             return {
-                imageData: null
+                imageData: null,
+                saveRequest: null,
             }
         },
 
@@ -35,6 +38,22 @@
                 default: null,
                 required: false,
             }
+        },
+
+        methods: {
+            onSave({canvas, request}) {
+                this.saveRequest = request;
+                this.imageData = {canvas};
+            },
+
+            onClose() {
+                this.imageData = null;
+                this.saveRequest = null;
+            },
+
+            onOriginalSaved(id) {
+                this.$store.dispatch('canvas/setBackgroundImageId', id);
+            },
         },
     }
 </script>

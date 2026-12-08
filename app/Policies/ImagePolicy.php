@@ -52,6 +52,11 @@ class ImagePolicy
             return true;
         }
 
+        // private images are only visible to their owner
+        if ($image->private) {
+            return false;
+        }
+
         // all final images (with completed legal, if necessary)
         if ($image->isFinal() && $image->isCompleted()) {
             return true;

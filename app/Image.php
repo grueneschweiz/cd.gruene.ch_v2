@@ -27,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property int $height
  * @property int|null $bleed  pixels
  * @property int|null $resolution  dpi
+ * @property bool $private  only visible to its owner
  * @property string $src
  * @property string $thumb_src
  * @property string $file_type
@@ -43,6 +44,7 @@ use Illuminate\Support\Carbon;
  * @method static bool|null restore()
  * @method static \Illuminate\Database\Eloquent\Builder|\App\Image completed()
  * @method static \Illuminate\Database\Eloquent\Builder|\App\Image shareable()
+ * @method static \Illuminate\Database\Eloquent\Builder|\App\Image notPrivate()
  * @method static \Illuminate\Database\Eloquent\Builder|\App\Image whereBackground($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\App\Image whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|\App\Image whereDeletedAt($value)
@@ -101,6 +103,15 @@ class Image extends Model
      */
     protected $guarded = [];
 
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array<string, string>
+     */
+    protected $casts = [
+        'private' => 'boolean',
+    ];
+
     public function user()
     {
         return $this->belongsTo(User::class);
@@ -113,7 +124,7 @@ class Image extends Model
 
     public function isShareable()
     {
-        return $this->legal && $this->legal->shared;
+        return ! $this->private && $this->legal && $this->legal->shared;
     }
 
     public function isCompleted()
@@ -180,6 +191,21 @@ class Image extends Model
         return $query->join('legals', 'images.id', '=', 'legals.image_id')
                      ->select('images.*')
                      ->where('legals.shared', true);
+    }
+
+    /**
+     * Scope a query to exclude private images.
+     *
+     * Private images are only visible to their owner. They must never be
+     * listed for other users.
+     *
+     * @param  Builder<Image>  $query
+     *
+     * @return Builder<Image>
+     */
+    public function scopeNotPrivate($query)
+    {
+        return $query->where('images.private', false);
     }
 
     /**

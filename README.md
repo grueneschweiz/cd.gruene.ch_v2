@@ -26,14 +26,16 @@ design.
 5. Visit [localhost:3000/](http://localhost:3000/) and login.
 6. Enable your account via [phpmyadmin](http://localhost:8010).
 7. As the font used in the corporate design is proprietary, you'll need to get a 
-   licenced copy of the Sanuk font (fat and bold). Store it as follows:
+   licenced copy of the Sanuk font (fat, bold and regular). Store it as follows:
    ```
    storage
      |-- app
          |-- fonts
              |-- SanukOT-Bold.otf
-             |-- SanutOT-Fat.otf
+             |-- SanukOT-Fat.otf
+             |-- SanukOT-Regular.otf
    ```
+   Never commit the font files (`*.otf` is ignored by git).
 8. The indesign templates bundles for the logo suffer the limitations of the
    proprietary Sanuk font as well. If you've got a licenced copy of the Sanuk 
    font, we can provide you the bundles. Store them as follows:

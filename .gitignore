@@ -28,3 +28,6 @@ _ide_helper*.php
 deploy.conf
 proprietary.key
 .phpunit.cache/
+
+# licensed fonts must never be committed (served from storage/app/fonts, shipped via proprietary bundle)
+*.otf

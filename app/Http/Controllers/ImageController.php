@@ -67,6 +67,7 @@ class ImageController extends Controller
         }
 
         return Image::final()
+                    ->notPrivate()
                     ->selectRaw('*, MATCH (keywords) AGAINST (? IN BOOLEAN MODE) as score', [$terms])
                     ->whereRaw('MATCH (keywords) AGAINST (? IN BOOLEAN MODE)', [$terms])
                     ->orderBy('score', 'desc')
@@ -82,6 +83,7 @@ class ImageController extends Controller
     public function indexFinal()
     {
         return Image::final()
+                    ->notPrivate()
                     ->completed()
                     ->latest()
                     ->paginate(50);
@@ -170,6 +172,8 @@ class ImageController extends Controller
             'height'      => ['sometimes', new ImmutableRule($image)],
             'bleed'       => ['sometimes', new ImageBleedRule($image)],
             'resolution'  => ['sometimes', new ImmutableRule($image)],
+            // a private image must never be published, nor vice versa
+            'private'     => ['sometimes', new ImmutableRule($image)],
             'created_at'  => ['sometimes', new ImmutableRule($image)],
             'updated_at'  => ['sometimes', new ImmutableRule($image)],
             'deleted_at'  => ['sometimes', new ImmutableRule($image)],
@@ -233,6 +237,7 @@ class ImageController extends Controller
             'height'      => ['sometimes', new ImmutableRule($image)],
             'bleed'       => ['requiredIf:type,'.Image::TYPE_FINAL, new ImageBleedRule($image)],
             'resolution'  => ['requiredIf:type,'.Image::TYPE_FINAL, 'min:1', 'max:600'],
+            'private'     => ['sometimes', 'boolean', 'declined_if:type,'.Image::TYPE_RAW],
             'created_at'  => ['sometimes', new ImmutableRule($image)],
             'updated_at'  => ['sometimes', new ImmutableRule($image)],
             'deleted_at'  => ['sometimes', new ImmutableRule($image)],

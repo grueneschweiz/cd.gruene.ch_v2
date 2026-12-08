@@ -16,3 +16,9 @@
 .noscroll {
     overflow: hidden;
 }
+
+// a small gap between the options of toggle button groups
+// (bootstrap overlaps their borders with margin-left: -1px)
+.btn-group-toggle > .btn:not(:first-child) {
+    margin-left: 1px;
+}

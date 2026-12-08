@@ -13,7 +13,11 @@ import {
 } from "../../service/canvas/Constants";
 import {ImageSizes} from "../../service/canvas/ImageSizes";
 
-const state = {
+/**
+ * A fresh state object. Every editor instance (see createCanvasModule) gets
+ * its own copy, so no two editors share e.g. the bars array.
+ */
+const defaultState = () => ({
     styleSet: StyleSetTypes.green,
     alignment: Alignments.left,
     imageHeight: 0,
@@ -66,7 +70,7 @@ const state = {
             padding: 0,
         },
     ],
-};
+});
 
 const getters = {
     getStyleSet: state => state.styleSet,
@@ -240,10 +244,24 @@ const actions = {
     },
 };
 
-export default {
-    namespaced: true,
-    state,
-    getters,
-    actions,
-    mutations,
+/**
+ * Create the store module of an image editor.
+ *
+ * The image editor uses the default instance (namespace 'canvas'). Other
+ * editors (e.g. the campaign post) register their own instance, so their
+ * state stays separate. Components reach the right instance through the
+ * CanvasStoreMixin.
+ *
+ * @param {Object} overrides initial values that differ from the defaults
+ */
+export function createCanvasModule(overrides = {}) {
+    return {
+        namespaced: true,
+        state: () => ({...defaultState(), ...overrides}),
+        getters,
+        actions,
+        mutations,
+    };
 }
+
+export default createCanvasModule();

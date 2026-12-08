@@ -1,51 +1,25 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import test from 'node:test';
-import vm from 'node:vm';
+import {createLoader} from './support/esm-loader.mjs';
 
-function exported(values, context) {
-    return new vm.SyntheticModule(Object.keys(values), function () {
-        for (const [name, value] of Object.entries(values)) {
-            this.setExport(name, value);
-        }
-    }, {context});
-}
+const galleryProfile = {id: 'gallery', uploadRaw: true, legal: true, private: false, reuseOriginal: true};
+const privateProfile = {id: 'private', uploadRaw: false, legal: false, private: true, reuseOriginal: false};
 
 async function loadComponents(api, browser) {
-    const context = vm.createContext({console, window: browser, setTimeout});
-    const synthetic = values => exported(values, context);
-    const modules = new Map();
-    const apiModule = synthetic({default: () => api});
-
-    async function load(filename) {
-        if (modules.has(filename)) {
-            return modules.get(filename);
-        }
-
-        let source = fs.readFileSync(new URL(`../../${filename}`, import.meta.url), 'utf8');
-        if (filename.endsWith('.vue')) {
-            source = source.match(/<script>([\s\S]*?)<\/script>/)[1];
-        }
-
-        const module = new vm.SourceTextModule(source, {identifier: filename, context});
-        modules.set(filename, module);
-        await module.link(specifier => {
+    const {importFile} = createLoader({
+        globals: {window: browser},
+        real: ['/ImageUpload', '/Snackbar', '/SaveProfiles'],
+        stub(specifier, {synthetic}) {
             if (specifier.endsWith('/Api')) {
-                return apiModule;
-            }
-            if (specifier.endsWith('/ImageUpload')) {
-                return load('resources/js/service/ImageUpload.js');
-            }
-            if (specifier.endsWith('/Snackbar')) {
-                return load('resources/js/service/Snackbar.js');
+                return synthetic({default: () => api});
             }
             if (specifier.endsWith('/Constants')) {
                 return synthetic({
                     BackgroundTypes: {image: 'custom'},
-                    Formats: {},
+                    Formats: {digital: 'digital', printProfessional: 'printProfessional'},
                     HugeImageJpegQuality: 0.8,
                     HugeImageSurfaceLimit: 100000000,
-                    Media: {},
+                    Media: {print: 'print'},
                     RegularImageQuality: 0.9,
                 });
             }
@@ -58,16 +32,13 @@ async function loadComponents(api, browser) {
                         .map(name => [name, () => true])
                 ));
             }
-            return synthetic({default: {}});
-        });
-        await module.evaluate();
-        return module;
-    }
+        },
+    });
 
     return {
-        dialog: (await load('resources/js/components/organisms/OImageDialog.vue')).namespace.default,
-        form: (await load('resources/js/components/molecules/MLegalForm.vue')).namespace.default,
-        unauthorized: (await load('resources/js/mixins/UnauthorizedHandlerMixin.js')).namespace.default,
+        dialog: (await importFile('resources/js/components/organisms/OImageDialog.vue')).default,
+        form: (await importFile('resources/js/components/molecules/MLegalForm.vue')).default,
+        unauthorized: (await importFile('resources/js/mixins/UnauthorizedHandlerMixin.js')).default,
     };
 }
 
@@ -79,7 +50,7 @@ function deferred() {
 
 const flush = () => new Promise(setImmediate);
 
-async function fixture({photo = true, failures = {}} = {}) {
+async function fixture({photo = true, failures = {}, profile = galleryProfile} = {}) {
     const requests = [];
     const notices = [];
     const events = [];
@@ -126,7 +97,7 @@ async function fixture({photo = true, failures = {}} = {}) {
     };
     const dialog = {
         ...definitions.dialog.data(), ...context,
-        imageData: {}, hasRawImage: photo,
+        imageData: {}, profile, hasRawImage: photo && profile.uploadRaw,
         rawImageDataUrl: 'data:image/png;base64,AA==', rawImageExtension: 'png',
         finalImageDataUrl: 'data:image/png;base64,AA==', finalImageFileExtension: 'png',
         backgroundType: photo ? 'custom' : 'gradient', backgroundImageId: null,
@@ -297,5 +268,54 @@ for (const status of [401, 419]) {
         assert.equal(form.saving, true);
         assert.ok(!events.includes('completed'));
         assert.equal(requests.length, 1);
+    });
+}
+test('private saves upload only the final image, flagged private and without original', async () => {
+    const {dialog, requests, notices, events} = await fixture({profile: privateProfile});
+    await dialog.save();
+
+    assert.equal(dialog.showLegalCheck, false);
+    assert.ok(!requests.some(request => request.payload?.filename?.startsWith('raw-')));
+    assert.ok(!requests.some(request => request.endpoint.endsWith('/legal')));
+
+    const metas = requests.filter(request => request.endpoint === 'images');
+    assert.equal(metas.length, 1);
+    assert.equal(metas[0].payload.type, 'final');
+    assert.equal(metas[0].payload.private, true);
+    assert.ok(!('original_id' in metas[0].payload));
+
+    assert.ok(requests.some(request => request.method === 'GET'), 'the download is pre-processed on the server');
+    assert.equal(dialog.downloadReady, true);
+    assert.ok(!events.includes('original-saved'));
+    assert.deepEqual(notices, []);
+});
+
+test('gallery saves keep the exact final meta payload shape', async () => {
+    const {dialog, form, requests} = await fixture();
+    await Promise.all([dialog.save(), form.submit()]);
+
+    const finalMeta = requests.find(request => request.endpoint === 'images' && request.payload.type === 'final');
+    assert.deepEqual(Object.keys(finalMeta.payload).sort(), [
+        'background', 'bleed', 'filename', 'keywords', 'logo_id', 'original_id', 'resolution', 'type',
+    ]);
+    assert.equal(finalMeta.payload.original_id, 123);
+});
+
+for (const status of [401, 419]) {
+    test(`${status} during a private final upload offers login without advancing the export`, async testContext => {
+        testContext.mock.method(console, 'error', () => {});
+        const {dialog, notices, browser} = await fixture({profile: privateProfile, failures: {
+            finalMeta: [{response: {status}}],
+        }});
+        let completed = false;
+        dialog.save().then(() => completed = true);
+        await flush();
+        assert.equal(notices.length, 1);
+        assert.equal(notices[0].message, 'snackbar.unauthorized');
+        notices[0].retry.resolve();
+        await flush();
+        assert.equal(browser.location.href, '/');
+        assert.equal(completed, false);
+        assert.equal(dialog.downloadReady, false);
     });
 }

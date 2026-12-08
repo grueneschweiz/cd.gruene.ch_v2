@@ -2,6 +2,7 @@
     "route": {
         "gallery": "Gallery",
         "create_image": "Create Image",
+        "campaign_post": "Campaign Post",
         "settings": "Settings",
         "users": "Users",
         "groups": "Groups",
@@ -161,6 +162,7 @@
             "logoDefaultSelected": "Preselected",
             "logoRemove": "Remove logo",
             "logoDefaultSaveFailed": "Failed to save default logo. Try again.",
+            "logoLoadingFailed": "The logo could not be loaded. Try again or choose another logo.",
             "userHasNoLogos": "Oh là là, you haven't been assigned to any logos. Ask the secretary to do so.",
             "format": "Format",
             "formatDigital": "Digital",
@@ -244,6 +246,7 @@
             "copyOptional": "(optional)",
             "imageCopyInfo": "© Photo: {photographer}",
             "generate": "Generate Image",
+            "privateNotice": "Campaign posts are private: they won't appear in the gallery and only you can download them.",
             "save": "Save Image",
             "placeholderDisabledSave": "Replace the image's background, to save the image.",
             "sizes": {
@@ -256,6 +259,7 @@
                 "video": "Video (Full HD)",
                 "twFeed": "Twitter Feed Image",
                 "instaPost": "Instagram Post",
+                "instaPortrait": "Instagram Portrait (3:4)",
                 "instaStory": "Instagram Story",
                 "custom": "Custom size",
                 "a6": "A6",
@@ -309,6 +313,70 @@
                 "invalid": "Ai, please double check the form above.",
                 "savingFailed": "Failed to save legal data. Try again."
             }
+        },
+        "campaign": {
+            "title": "Create Campaign Post",
+            "photo": "Photo",
+            "photoUpload": "Upload photo",
+            "photoChange": "Change photo",
+            "photoMissing": "Upload a photo to generate the post.",
+            "sampleText": "For a future where climate, nature and people matter.",
+            "sampleName": "First Last",
+            "textMissing": "Enter a quote and your name to create the post.",
+            "text": "Quote",
+            "textPlaceholder": "Quote – « » are added",
+            "tooMuchText": "The text doesn't fit. Shorten it or choose a taller format.",
+            "name": "Name",
+            "subline": "Second line",
+            "bubble": "Speech bubble",
+            "bubbleLoadingFailed": "The speech bubble could not be loaded.",
+            "dragHelp": "Drag the banner and the photo into the position of your desire.",
+            "dragHelpBanner": "Drag the banner into the position of your desire.",
+            "format": "Format",
+            "formatOverview": "Which format?",
+            "formatOverviewTitle": "Which format?",
+            "formats": {
+                "post": {
+                    "name": "Post",
+                    "description": "For feed posts on Instagram, Facebook and LinkedIn"
+                },
+                "portrait": {
+                    "name": "Insta tall",
+                    "description": "Fills the Instagram profile grid. Only when posting directly in the app."
+                },
+                "story": {
+                    "name": "Story",
+                    "description": "For Instagram and Facebook Stories, TikTok and WhatsApp Status"
+                },
+                "square": {
+                    "name": "Square",
+                    "description": "Works everywhere, e.g. X, Mastodon or newsletters"
+                },
+                "custom": {
+                    "name": "Custom"
+                }
+            },
+            "custom": {
+                "tall": "tall",
+                "wide": "wide",
+                "ratio": "Aspect ratio",
+                "width": "Width",
+                "height": "Height",
+                "errors": {
+                    "tooTall": "Too tall – at most 9:21",
+                    "tooWide": "Too wide – at most 4:3",
+                    "tooSmall": "At least {min} px per side",
+                    "tooLarge": "At most {max} px per side",
+                    "invalid": "Enter width and height in whole pixels"
+                }
+            },
+            "namePlaceholder": "Name",
+            "nameTag": "Name",
+            "sublinePlaceholder": "Second line",
+            "sublineTag": "2nd line",
+            "copyrightPlaceholder": "© Photo: name (optional)",
+            "bubbleNone": "None",
+            "copyrightTag": "Copyright"
         },
         "gallery": {
             "title": "Gallery",

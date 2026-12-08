@@ -20,8 +20,17 @@ export default class BackgroundEngine extends DraggableSubEngine {
 
     _currentElementType;
 
-    constructor(events, canvas, drawingContext) {
+    /**
+     * @param {EngineEvents} events
+     * @param {HTMLCanvasElement} canvas
+     * @param {CanvasRenderingContext2D} drawingContext
+     * @param {typeof BackgroundPlaceholder} placeholderClass element drawn
+     *     for the placeholder background type
+     */
+    constructor(events, canvas, drawingContext, placeholderClass = BackgroundPlaceholder) {
         super(events, canvas, drawingContext);
+
+        this._placeholderClass = placeholderClass;
 
         this._events.on('_backgroundType', value => this._setProperty('_backgroundType', value));
         this._events.on('_backgroundImage', value => this._setProperty('_backgroundImage', value));
@@ -75,7 +84,7 @@ export default class BackgroundEngine extends DraggableSubEngine {
     _createElement() {
         switch (this._backgroundType) {
             case BackgroundTypes.placeholder:
-                return this._elementFactory(BackgroundPlaceholder);
+                return this._elementFactory(this._placeholderClass);
 
             case BackgroundTypes.gradient:
                 return this._elementFactory(BackgroundGradient);

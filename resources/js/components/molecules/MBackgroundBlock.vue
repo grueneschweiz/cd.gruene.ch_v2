@@ -1,8 +1,16 @@
 <template>
     <div class="form-group">
-        <label class="mb-0 d-block">{{$t('images.create.background')}}</label>
+        <label v-if="!photoOnly" class="mb-0 d-block">{{ $t('images.create.background') }}</label>
         <div class="d-flex align-items-center">
-            <div class="btn-group btn-group-toggle">
+            <button
+                v-if="photoOnly"
+                :disabled="loading"
+                class="btn btn-outline-secondary"
+                type="button"
+                @click="$refs.uploader.click()"
+            ><i class="mdi mdi-image mr-1" aria-hidden="true"></i>{{ backgroundImage ? $t('images.campaign.photoChange') : $t('images.campaign.photoUpload') }}
+            </button>
+            <div v-else class="btn-group btn-group-toggle">
                 <label v-if="gradientBackgroundAvailable"
                        :class="{
                             'active': backgroundType === backgroundTypes.gradient,
@@ -58,6 +66,11 @@
                     >{{$t('images.create.backgroundImage')}}
                 </label>
             </div>
+            <span
+                v-if="photoOnly && backgroundImage && fileName"
+                :title="fileName"
+                class="ml-3 text-muted text-truncate"
+            >{{ fileName }}</span>
             <div
                 v-if="loading"
                 class="spinner-border spinner-border-sm text-primary ml-2"
@@ -75,7 +88,7 @@
         </div>
 
         <div
-            v-if="backgroundType === backgroundTypes.image && backgroundImage"
+            v-if="!photoOnly && backgroundType === backgroundTypes.image && backgroundImage"
             class="form-group m-background-block__zoom"
         >
             <div
@@ -121,6 +134,7 @@
 </template>
 
 <script>
+import CanvasStoreMixin, {mapCanvasGetters} from "../../mixins/CanvasStoreMixin";
 import {BackgroundTypes, HugeImageSurfaceLimit, StyleSetTypes} from "../../service/canvas/Constants";
 import SnackbarMixin from "../../mixins/SnackbarMixin";
 import loadImage from "blueimp-load-image";
@@ -135,11 +149,12 @@ import {mapGetters} from "vuex";
 
     export default {
         name: "MBackgroundBlock",
-        mixins: [SnackbarMixin],
+        mixins: [SnackbarMixin, CanvasStoreMixin],
 
         data() {
             return {
                 mimeType: null,
+                fileName: null,
                 backgroundTypes: BackgroundTypes,
                 hugeImageSideLenLimit: Math.sqrt(HugeImageSurfaceLimit),
             }
@@ -150,64 +165,76 @@ import {mapGetters} from "vuex";
                 type: Number,
                 default: null,
                 required: false,
-            }
+            },
+            /**
+             * Only allow uploading a photo (no gradient, icons or
+             * transparent background) and do not touch the legal
+             * information (the image won't be shared). Shows the file
+             * name; the zoom slider is up to the parent (MImageZoom).
+             */
+            photoOnly: {
+                type: Boolean,
+                default: false,
+            },
         },
 
         computed: {
             ...mapGetters({
-                imageHeight: 'canvas/getImageHeight',
-                imageWidth: 'canvas/getImageWidth',
-                styleSet: 'canvas/getStyleSet',
                 user: 'user/object',
-                scaleUpLimit: 'canvas/getScaleUpLimit',
+            }),
+            ...mapCanvasGetters({
+                imageHeight: 'getImageHeight',
+                imageWidth: 'getImageWidth',
+                styleSet: 'getStyleSet',
+                scaleUpLimit: 'getScaleUpLimit',
             }),
 
             backgroundType: {
                 get() {
-                    return this.$store.getters['canvas/getBackgroundType']
+                    return this.canvasGetter('getBackgroundType')
                 },
                 set(value) {
                     if (BackgroundTypes.image === value && !this.backgroundImage) {
                         return
                     }
 
-                    this.$store.dispatch('canvas/setBackgroundType', value)
+                    this.canvasDispatch('setBackgroundType', value)
                 }
             },
 
             backgroundImage: {
                 get() {
-                    return this.$store.getters['canvas/getBackgroundImage']
+                    return this.canvasGetter('getBackgroundImage')
                 },
                 set(value) {
-                    this.$store.dispatch('canvas/setBackgroundImage', value)
+                    this.canvasDispatch('setBackgroundImage', value)
                 }
             },
 
             backgroundImageId: {
                 get() {
-                    return this.$store.getters['canvas/getBackgroundImageId']
+                    return this.canvasGetter('getBackgroundImageId')
                 },
                 set(value) {
-                    this.$store.dispatch('canvas/setBackgroundImageId', value)
+                    this.canvasDispatch('setBackgroundImageId', value)
                 }
             },
 
             zoom: {
                 get() {
-                    return this.$store.getters['canvas/getBackgroundZoom']
+                    return this.canvasGetter('getBackgroundZoom')
                 },
                 set(value) {
-                    this.$store.dispatch('canvas/setBackgroundZoom', value)
+                    this.canvasDispatch('setBackgroundZoom', value)
                 }
             },
 
             loading: {
                 get() {
-                    return this.$store.getters['canvas/getBackgroundIsLoading']
+                    return this.canvasGetter('getBackgroundIsLoading')
                 },
                 set(value) {
-                    this.$store.commit('canvas/setBackgroundIsLoading', value)
+                    this.canvasCommit('setBackgroundIsLoading', value)
                 }
             },
 
@@ -269,7 +296,7 @@ import {mapGetters} from "vuex";
         methods: {
             setWatermarkText() {
                 const text = this.$t('images.create.placeholderWatermark', {first_name: this.user?.first_name ?? ''})
-                this.$store.dispatch('canvas/setBackgroundWatermarkText', text)
+                this.canvasDispatch('setBackgroundWatermarkText', text)
             },
 
             setImageFromForm(event) {
@@ -283,6 +310,7 @@ import {mapGetters} from "vuex";
 
                 if (this.mimeValidate(blob.type)) {
                     this.mimeType = blob.type;
+                    this.fileName = blob.name;
 
                     this.setNoImageReuse();
 
@@ -324,8 +352,11 @@ import {mapGetters} from "vuex";
             onImageLoaded(image) {
                 this.backgroundImage = image
                 this.backgroundType = BackgroundTypes.image
-                this.$store.dispatch('canvas/setBackgroundImageMimeType', this.mimeType)
-                this.$store.commit('legal/reset')
+                this.canvasDispatch('setBackgroundImageMimeType', this.mimeType)
+
+                if (!this.photoOnly) {
+                    this.$store.commit('legal/reset')
+                }
             },
 
             mimeValidate(type) {

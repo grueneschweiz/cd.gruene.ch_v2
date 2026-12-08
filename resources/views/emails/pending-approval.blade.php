@@ -15,6 +15,10 @@
 @lang('pending-approval.instruction1')
 
 @lang('pending-approval.instruction2')
+@if(config('app.features.campaign_post'))
+
+@lang('pending-approval.instruction_campaign')
+@endif
 
 
 @component('mail::button', ['url' => url("/admin/users/{$applicant->id}?activation={$applicant->activation_token}")])

@@ -10,6 +10,7 @@ export const ImageSizeIds = {
     video: 'video',
     twFeed: 'twFeed',
     instaPost: 'instaPost',
+    instaPortrait: 'instaPortrait',
     instaStory: 'instaStory',
     customScreen: 'customScreen',
     a6: 'A6',
@@ -118,6 +119,24 @@ export const ImageSizes = [
         resolution: 300,
         labelKey: 'images.create.sizes.instaPost',
         excludeStyleSets: [],
+        media: Media.screen,
+        rotatable: false,
+    },
+    {
+        // Instagram's profile grid (3:4). Offered by the campaign post only
+        // (see CampaignSizeIds), not (yet) in the image editor.
+        id: ImageSizeIds.instaPortrait,
+        width: 1080,
+        height: 1440,
+        resolution: 300,
+        labelKey: 'images.create.sizes.instaPortrait',
+        excludeStyleSets: [
+            StyleSetTypes.green,
+            StyleSetTypes.greenCentered,
+            StyleSetTypes.green2025,
+            StyleSetTypes.green2025Centered,
+            StyleSetTypes.young,
+        ],
         media: Media.screen,
         rotatable: false,
     },

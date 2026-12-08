@@ -2,6 +2,7 @@
     "route": {
         "gallery": "Galerie",
         "create_image": "Créer une image",
+        "campaign_post": "Post de campagne",
         "settings": "Paramètres",
         "users": "Utilisateurs",
         "groups": "Groupes",
@@ -161,6 +162,7 @@
             "logoDefaultSelected": "Présélectionné",
             "logoRemove": "Supprimer le Logo",
             "logoDefaultSaveFailed": "Échec de sauvegarder le logo par défaut. Veuillez réessayer.",
+            "logoLoadingFailed": "Le logo n'a pas pu être chargé. Réessayez ou choisissez un autre logo.",
             "userHasNoLogos": "Oh là là, vous n'avez pas été assigné à aucun logo. Demandez au secrétariat de le faire.",
             "format": "Format",
             "formatDigital": "Numérique",
@@ -244,6 +246,7 @@
             "copyOptional": "(facultatif)",
             "imageCopyInfo": "© Photo : {photographer}",
             "generate": "Générer l'image",
+            "privateNotice": "Les posts de campagne sont privés : ils n'apparaissent pas dans la galerie et vous seul·e pouvez les télécharger.",
             "save": "Sauvegarder l'image",
             "placeholderDisabledSave": "Remplacez l'arrière-plan de l'image pour enregistrer l'image.",
             "sizes": {
@@ -256,6 +259,7 @@
                 "video": "Vidéo (Full HD)",
                 "twFeed": "Image du fil Twitter",
                 "instaPost": "Post Instagram",
+                "instaPortrait": "Instagram portrait (3:4)",
                 "instaStory": "Story Instagram",
                 "custom": "Taille personnalisée",
                 "a6": "A6",
@@ -309,6 +313,70 @@
                 "invalid": "Aïe, veuillez vérifier le formulaire ci-dessus.",
                 "savingFailed": "Impossible d'enregistrer les données légales. Veuillez réessayer."
             }
+        },
+        "campaign": {
+            "title": "Créer un post de campagne",
+            "photo": "Photo",
+            "photoUpload": "Charger une photo",
+            "photoChange": "Changer la photo",
+            "photoMissing": "Chargez une photo pour générer le post.",
+            "sampleText": "Pour un avenir où le climat, la nature et les gens comptent.",
+            "sampleName": "Prénom Nom",
+            "textMissing": "Saisissez une citation et votre nom pour créer le post.",
+            "text": "Citation",
+            "textPlaceholder": "Citation – les « » sont ajoutés",
+            "tooMuchText": "Le texte ne rentre pas. Raccourcissez-le ou choisissez un format plus haut.",
+            "name": "Nom",
+            "subline": "Deuxième ligne",
+            "bubble": "Bulle",
+            "bubbleLoadingFailed": "La bulle n'a pas pu être chargée.",
+            "dragHelp": "Faites glisser la bande et la photo dans la position de votre désir.",
+            "dragHelpBanner": "Faites glisser la bande dans la position de votre désir.",
+            "format": "Format",
+            "formatOverview": "Quel format ?",
+            "formatOverviewTitle": "Quel format ?",
+            "formats": {
+                "post": {
+                    "name": "Publication",
+                    "description": "Pour les publications sur Instagram, Facebook et LinkedIn"
+                },
+                "portrait": {
+                    "name": "Insta haut",
+                    "description": "Remplit la grille du profil Instagram. Uniquement en publiant dans l'app."
+                },
+                "story": {
+                    "name": "Story",
+                    "description": "Pour les stories Instagram et Facebook, TikTok et le statut WhatsApp"
+                },
+                "square": {
+                    "name": "Carré",
+                    "description": "Convient partout, p. ex. X, Mastodon ou newsletter"
+                },
+                "custom": {
+                    "name": "Libre"
+                }
+            },
+            "custom": {
+                "tall": "haut",
+                "wide": "large",
+                "ratio": "Proportions",
+                "width": "Largeur",
+                "height": "Hauteur",
+                "errors": {
+                    "tooTall": "Trop haut – au maximum 9:21",
+                    "tooWide": "Trop large – au maximum 4:3",
+                    "tooSmall": "Au moins {min} px par côté",
+                    "tooLarge": "Au maximum {max} px par côté",
+                    "invalid": "Saisissez la largeur et la hauteur en pixels entiers"
+                }
+            },
+            "namePlaceholder": "Nom",
+            "nameTag": "Nom",
+            "sublinePlaceholder": "Deuxième ligne",
+            "sublineTag": "2e ligne",
+            "copyrightPlaceholder": "© Photo : nom (facultatif)",
+            "bubbleNone": "Sans",
+            "copyrightTag": "Copyright"
         },
         "gallery": {
             "title": "Galerie",

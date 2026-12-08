@@ -10,7 +10,13 @@ export default class CopyrightEngine extends SubEngine {
     _alignment;
 
 
-    constructor(events, canvas, drawingContext) {
+    /**
+     * @param {EngineEvents} events
+     * @param {HTMLCanvasElement} canvas
+     * @param {CanvasRenderingContext2D} drawingContext
+     * @param {typeof CopyrightLayer} layerClass places the credit
+     */
+    constructor(events, canvas, drawingContext, layerClass = CopyrightLayer) {
         super(events, canvas, drawingContext);
 
         this._events.on('_hasBorder', value => this._setProperty('_hasBorder', value));
@@ -19,7 +25,7 @@ export default class CopyrightEngine extends SubEngine {
         this._events.on('_alignment', value => this._setProperty('_alignment', value));
 
         this._element = new Copyright();
-        this._layer = new CopyrightLayer(canvas, drawingContext);
+        this._layer = new layerClass(canvas, drawingContext);
     }
 
     draw(forceRepaint = false) {

@@ -73,6 +73,12 @@ class ImageOriginalRule implements Rule
                 return true;
             }
 
+            // private final images are never shared. there is no legal
+            // information to inherit, so they don't need an original.
+            if ($this->model->type === Image::TYPE_FINAL && $this->model->private) {
+                return true;
+            }
+
             // final images with a custom background must have an original
             if ($this->model->type === Image::TYPE_FINAL
                 && $this->model->background === Image::BG_CUSTOM) {

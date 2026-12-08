@@ -2,6 +2,7 @@
     "route": {
         "gallery": "Galerie",
         "create_image": "Bild erstellen",
+        "campaign_post": "Wahlkampf-Post",
         "settings": "Einstellungen",
         "users": "Benutzer",
         "groups": "Gruppen",
@@ -161,6 +162,7 @@
             "logoDefaultSelected": "Vorausgewählt",
             "logoRemove": "Logo entfernen",
             "logoDefaultSaveFailed": "Logo konnte nicht gespeichert werden. Bitte erneut versuchen.",
+            "logoLoadingFailed": "Das Logo konnte nicht geladen werden. Versuche es erneut oder wähle ein anderes Logo.",
             "userHasNoLogos": "Oh là là, dir wurde noch kein Logo zugewiesen. Bitte das Sekretariat dies zu tun.",
             "format": "Format",
             "formatDigital": "Digital",
@@ -244,6 +246,7 @@
             "copyOptional": "(optional)",
             "imageCopyInfo": "© Foto: {photographer}",
             "generate": "Bild generieren",
+            "privateNotice": "Wahlkampf-Posts sind privat: Sie erscheinen nicht in der Galerie und nur du kannst sie herunterladen.",
             "save": "Bild speichern",
             "placeholderDisabledSave": "Ersetze den Hintergrund des Bildes, um das Bild zu speichern.",
             "sizes": {
@@ -256,6 +259,7 @@
                 "video": "Video (Full HD)",
                 "twFeed": "Twitter Feed Bild",
                 "instaPost": "Instagram Post",
+                "instaPortrait": "Instagram Hochformat (3:4)",
                 "instaStory": "Instagram Story",
                 "custom": "Eigene Grösse",
                 "a6": "A6",
@@ -309,6 +313,70 @@
                 "invalid": "Ui, bitte überprüfe obiges Formular nochmals.",
                 "savingFailed": "Die rechtliche Angaben konnten nicht gespeichert werden. Bitte erneut versuchen."
             }
+        },
+        "campaign": {
+            "title": "Wahlkampf-Post erstellen",
+            "photo": "Foto",
+            "photoUpload": "Foto hochladen",
+            "photoChange": "Foto ändern",
+            "photoMissing": "Lade ein Foto hoch, um den Post zu erstellen.",
+            "sampleText": "Für eine Zukunft, in der Klima, Natur und Menschen zählen.",
+            "sampleName": "Vorname Nachname",
+            "textMissing": "Gib ein Zitat und deinen Namen ein, um den Post zu erstellen.",
+            "text": "Zitat",
+            "textPlaceholder": "Zitat – « » werden ergänzt",
+            "tooMuchText": "Der Text hat keinen Platz. Kürze ihn oder wähle ein höheres Format.",
+            "name": "Name",
+            "subline": "Zweite Zeile",
+            "bubble": "Sprechblase",
+            "bubbleLoadingFailed": "Die Sprechblase konnte nicht geladen werden.",
+            "dragHelp": "Ziehe das Band und das Foto in die Position deiner Wahl.",
+            "dragHelpBanner": "Ziehe das Band in die Position deiner Wahl.",
+            "format": "Format",
+            "formatOverview": "Welches Format?",
+            "formatOverviewTitle": "Welches Format?",
+            "formats": {
+                "post": {
+                    "name": "Beitrag",
+                    "description": "Für Feed-Posts auf Instagram, Facebook und LinkedIn"
+                },
+                "portrait": {
+                    "name": "Insta hoch",
+                    "description": "Füllt das Instagram-Profilraster. Nur beim Posten direkt in der App."
+                },
+                "story": {
+                    "name": "Story",
+                    "description": "Für Storys auf Instagram und Facebook, TikTok und WhatsApp-Status"
+                },
+                "square": {
+                    "name": "Quadrat",
+                    "description": "Passt überall, z. B. X, Mastodon oder Newsletter"
+                },
+                "custom": {
+                    "name": "Eigenes"
+                }
+            },
+            "custom": {
+                "tall": "hoch",
+                "wide": "breit",
+                "ratio": "Seitenverhältnis",
+                "width": "Breite",
+                "height": "Höhe",
+                "errors": {
+                    "tooTall": "Zu hoch – höchstens 9:21",
+                    "tooWide": "Zu breit – höchstens 4:3",
+                    "tooSmall": "Mindestens {min} px pro Seite",
+                    "tooLarge": "Höchstens {max} px pro Seite",
+                    "invalid": "Gib Breite und Höhe in ganzen Pixeln ein"
+                }
+            },
+            "namePlaceholder": "Name",
+            "nameTag": "Name",
+            "sublinePlaceholder": "Zweite Zeile",
+            "sublineTag": "2. Zeile",
+            "copyrightPlaceholder": "© Foto: Name (optional)",
+            "bubbleNone": "Ohne",
+            "copyrightTag": "Copyright"
         },
         "gallery": {
             "title": "Galerie",

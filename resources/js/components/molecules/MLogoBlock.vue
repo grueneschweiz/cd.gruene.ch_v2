@@ -44,6 +44,7 @@
 </template>
 
 <script>
+    import CanvasStoreMixin, {mapCanvasGetters} from "../../mixins/CanvasStoreMixin";
     import SnackbarMixin from "../../mixins/SnackbarMixin";
     import {ModelSelect} from 'vue-search-select'
     import ResourceLoadMixin from "../../mixins/ResourceLoadMixin";
@@ -55,7 +56,18 @@
     export default {
         name: "MLogoBlock",
         components: {ADefaultLogo, ModelSelect},
-        mixins: [ResourceLoadMixin, SnackbarMixin, PrepareSelectMixin],
+        mixins: [ResourceLoadMixin, SnackbarMixin, PrepareSelectMixin, CanvasStoreMixin],
+
+        props: {
+            /**
+             * Force the logo color ('white' or 'green'). If not set, the
+             * color follows the style set and color scheme.
+             */
+            logoColor: {
+                type: String,
+                default: null,
+            },
+        },
 
         data() {
             return {
@@ -70,46 +82,48 @@
                 logos: 'logosUsable/getAll',
                 getLogoById: 'logosUsable/getById',
                 loadingLogos: 'logosUsable/loading',
-                imageHeight: 'canvas/getImageHeight',
-                imageWidth: 'canvas/getImageWidth',
-                colorSchema: 'canvas/getColorSchema',
-                styleSet: 'canvas/getStyleSet',
-                logoWidth: 'canvas/getLogoWidth',
+            }),
+            ...mapCanvasGetters({
+                imageHeight: 'getImageHeight',
+                imageWidth: 'getImageWidth',
+                colorSchema: 'getColorSchema',
+                styleSet: 'getStyleSet',
+                logoWidth: 'getLogoWidth',
             }),
 
             logoIdSelected: {
                 get() {
-                    return this.$store.getters['canvas/getLogoId']
+                    return this.canvasGetter('getLogoId')
                 },
                 set(val) {
-                    return this.$store.dispatch('canvas/setLogoId', val)
+                    return this.canvasDispatch('setLogoId', val)
                 }
             },
 
             logoImage: {
                 get() {
-                    return this.$store.getters['canvas/getLogoImage']
+                    return this.canvasGetter('getLogoImage')
                 },
                 set(val) {
-                    return this.$store.dispatch('canvas/setLogoImage', val)
+                    return this.canvasDispatch('setLogoImage', val)
                 }
             },
 
             logoType: {
                 get() {
-                    return this.$store.getters['canvas/getLogoType']
+                    return this.canvasGetter('getLogoType')
                 },
                 set(val) {
-                    return this.$store.dispatch('canvas/setLogoType', val)
+                    return this.canvasDispatch('setLogoType', val)
                 }
             },
 
             loadingLogoImage: {
                 get() {
-                    return this.$store.getters['canvas/getLogoIsLoading']
+                    return this.canvasGetter('getLogoIsLoading')
                 },
                 set(val) {
-                    return this.$store.dispatch('canvas/setLogoIsLoading', val)
+                    return this.canvasDispatch('setLogoIsLoading', val)
                 }
             },
 
@@ -118,6 +132,9 @@
             },
 
             color() {
+                if (this.logoColor) {
+                    return this.logoColor;
+                }
                 if (StyleSetTypes.young === this.styleSet) {
                     return 'white';
                 }
@@ -186,6 +203,19 @@
 
                     this.logoImage = img;
                     this.loadingLogoImage = false;
+                };
+
+                img.onerror = () => {
+                    if (img.src !== this.logoSrc) {
+                        return;
+                    }
+
+                    this.logoImage = null;
+                    this.loadingLogoImage = false;
+                    this.snackErrorDismiss(
+                        new Error(`Failed to load logo: ${img.src}`),
+                        this.$t('images.create.logoLoadingFailed')
+                    );
                 };
 
                 img.src = this.logoSrc;

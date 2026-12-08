@@ -2,7 +2,7 @@
 Hello {{{ config('app.feedback_recipients') }}}
 
 
-{{ e($user->first_name) }} {{e($user->last_name)}} \<{{ e($user->email) }}\>
+{{ $user->first_name }} {{ $user->last_name }} \<{{ $user->email }}\>
 sent you some feedback for {{ config('app.name') }}. See below.
 
 Have an excellent day
@@ -14,13 +14,13 @@ Have an excellent day
 
 ## Message
 
-{{ e($message) }}
+{{ $message }}
 
 
 ## Meta
 
-* User agent: {{ e($userAgent) }}
-* App language: {{ e($user->lang) }}
-* User managed by: {{ e($user->managedBy->name) }}
+* User agent: {{ $userAgent }}
+* App language: {{ $user->lang }}
+* User managed by: {{ $user->managedBy->name }}
 * Is admin: {{ $user->is_admin ? 'yes' : 'no' }}
 @endcomponent

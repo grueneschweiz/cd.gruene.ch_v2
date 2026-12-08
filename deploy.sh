@@ -158,7 +158,7 @@ sync() {
 buildassets() {
     echo 'Start building assets'
     docker compose up -d node
-    docker exec imagery_node yarn production
+    docker exec imagery_node npx --yes yarn@1.22.22 production
     echo 'Assets built'
 }
 

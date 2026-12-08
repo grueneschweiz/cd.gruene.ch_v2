@@ -16,7 +16,7 @@ export const BannerText = {
     /** Font of the name (always upper case) */
     nameFont: 'SanukBold',
     /** Font of the subline (always upper case) */
-    sublineFont: 'SanukLight', // TEST: was 'SanukBold'
+    sublineFont: 'SanukLight',
     /** Font size of the quote: f = quoteSizeFactor * W */
     quoteSizeFactor: 0.0492,
     /** Distance between two baselines of the quote, relative to f */

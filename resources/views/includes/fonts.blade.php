@@ -18,7 +18,7 @@
             src: url('{{ route('fonts', 'SanukOT-Regular.otf') }}');
         }
 
-        {{-- TEST: SanukLight for the campaign subline, remove if not used --}}
+        {{-- campaign post subline --}}
         @font-face {
             font-family: 'SanukLight';
             src: url('{{ route('fonts', 'SanukOT-Light.otf') }}');

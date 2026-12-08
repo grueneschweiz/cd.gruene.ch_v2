@@ -317,9 +317,9 @@
         "campaign": {
             "title": "Créer un post de campagne",
             "photo": "Photo",
-            "photoUpload": "Téléverser une photo",
+            "photoUpload": "Charger une photo",
             "photoChange": "Changer la photo",
-            "photoMissing": "Téléversez une photo pour générer le post.",
+            "photoMissing": "Chargez une photo pour générer le post.",
             "sampleText": "Pour un avenir où le climat, la nature et les gens comptent.",
             "sampleName": "Prénom Nom",
             "textMissing": "Saisissez une citation et votre nom pour créer le post.",
@@ -342,7 +342,7 @@
                 },
                 "portrait": {
                     "name": "Insta haut",
-                    "description": "Remplit la grille du profil Instagram. Uniquement en publiant dans l’app."
+                    "description": "Remplit la grille du profil Instagram. Uniquement en publiant dans l'app."
                 },
                 "story": {
                     "name": "Story",

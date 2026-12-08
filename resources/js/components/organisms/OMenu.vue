@@ -10,8 +10,8 @@
         </AIconNamed>
         <h3 class="o-menu__title mt-3">{{$t('nav.title')}}</h3>
         <ul class="o-menu__item-list list-unstyled mt-3">
-            <MMenuItem materialIcon="image" to="/">{{$t('route.create_image')}}</MMenuItem>
             <MMenuItem v-if="campaignPostEnabled" materialIcon="format-quote" to="/images/campaign">{{$t('route.campaign_post')}}</MMenuItem>
+            <MMenuItem materialIcon="image" to="/">{{$t('route.create_image')}}</MMenuItem>
             <MMenuItem :exact="false" materialIcon="collections" to="/images/gallery">{{$t('route.gallery')}}</MMenuItem>
             <li v-if="isAdmin">
                 <MMenuItem active="" materialIcon="settings" to="/admin/users">{{$t('route.settings')}}</MMenuItem>

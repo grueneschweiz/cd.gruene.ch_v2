@@ -9,7 +9,6 @@
         "logos_download": "Téléchargement du logo",
         "profile": "Profil",
         "logout": "Déconnexion",
-        "translate": "Traduisez",
         "feedback": "Feed-back"
     },
     "nav": {
@@ -110,7 +109,7 @@
         "login_count": "Total des connexions",
         "image_count": "Images créées",
         "stats_loading_failed": "Impossible de charger les statistiques. Réessayez.",
-        "never_logged_in": "ne s´est encore jamais connecté"
+        "never_logged_in": "ne s'est encore jamais connecté"
     },
     "role": {
         "use": "Utiliser les logos",
@@ -364,17 +363,6 @@
         "groups": "Groupes",
         "groupsHelptext": "Les groupes sélectionnés peuvent utiliser ce logo",
         "not_found": "Échec de chargement du logo. Veuillez réessayer."
-    },
-    "translate": {
-        "title": "Aidez-nous à traduire",
-        "intro": "As-tu remarqué des traductions inappropriées ou manquantes ? Contribue des améliorations !",
-        "login": "Nous utilisons {link} comme service de localisation. Tu peux te connecter en utilisant les informations d'identification suivantes :",
-        "username": "Nom d'utilisateur : {username}",
-        "password": "Mot de passe : {password}",
-        "startButton": "Connecte-toi et contribue à la traduction",
-        "loadingCredentialsFailed": "Impossible de charger les informations d'identification de Crowdin.",
-        "credentials": "Identifiants de connexion pour la traduction",
-        "signInTroubles": "Crowdin fonctionne mieux avec le navigateur Chrome. Si tu as des difficultés à te connecter, réessaie avec Chrome."
     },
     "feedback": {
         "title": "We 💚 your feedback",

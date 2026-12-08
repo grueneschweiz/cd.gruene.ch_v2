@@ -85,12 +85,6 @@ parameters:
 			path: app/Group.php
 
 		-
-			message: '#^Method App\\Http\\Controllers\\CrowdinController\:\:showCredentials\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Http/Controllers/CrowdinController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\FeedbackController\:\:showRecipients\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1

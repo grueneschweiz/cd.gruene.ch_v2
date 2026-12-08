@@ -21,10 +21,6 @@ function loadLocaleMessages() {
 }
 
 function detectLocal() {
-    if (window.crowdin_lang) {
-        return window.crowdin_lang;
-    }
-
     if (window.user) {
         return window.user.lang;
     }

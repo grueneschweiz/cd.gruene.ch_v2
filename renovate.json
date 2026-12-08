@@ -29,6 +29,13 @@
       "groupName": null
     },
     {
+      "description": "laravel-mix 6 requires webpack/lib/SizeFormatHelpers, which webpack after 5.106.2 no longer has",
+      "matchPackageNames": [
+        "webpack"
+      ],
+      "allowedVersions": "<=5.106.2"
+    },
+    {
       "description": "Bundle all minor updates into one PR",
       "matchUpdateTypes": [
         "minor"

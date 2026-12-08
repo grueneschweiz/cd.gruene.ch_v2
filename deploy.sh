@@ -89,7 +89,7 @@ deploysingle() {
     fi
 
     if [[ "0" != "$migrations" ]]; then
-        ssh "$host" "cd \"${target}\" && php artisan migrate"
+        ssh "$host" "cd \"${target}\" && php artisan migrate --force"
     fi
 
     ssh "$host" "cd \"${target}\" " \

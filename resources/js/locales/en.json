@@ -324,30 +324,59 @@
             "sampleName": "First Last",
             "textMissing": "Enter a quote and your name to create the post.",
             "text": "Quote",
-            "textPlaceholder": "Why should people vote for you?",
-            "textHelp": "The quotation marks «» are added automatically.",
+            "textPlaceholder": "Quote – « » are added",
             "tooMuchText": "The text doesn't fit. Shorten it or choose a taller format.",
             "name": "Name",
             "subline": "Second line",
-            "sublineOptional": "optional, e.g. candidate for the National Council",
             "bubble": "Speech bubble",
-            "bubbleShow": "Show speech bubble",
-            "bubbleLanguage": "Language",
             "bubbleLoadingFailed": "The speech bubble could not be loaded.",
             "dragHelp": "Drag the banner and the photo into the position of your desire.",
             "dragHelpBanner": "Drag the banner into the position of your desire.",
-            "sizes": {
-                "square": "Square 1:1",
-                "instaPost": "Portrait 4:5",
-                "instaPortrait": "Portrait 3:4",
-                "instaStory": "Story 9:16"
+            "format": "Format",
+            "formatOverview": "Which format?",
+            "formatOverviewTitle": "Which format?",
+            "formats": {
+                "post": {
+                    "name": "Post",
+                    "description": "For feed posts on Instagram, Facebook and LinkedIn"
+                },
+                "portrait": {
+                    "name": "Insta tall",
+                    "description": "Fills the Instagram profile grid. Only when posting directly in the app."
+                },
+                "story": {
+                    "name": "Story",
+                    "description": "For Instagram and Facebook Stories, TikTok and WhatsApp Status"
+                },
+                "square": {
+                    "name": "Square",
+                    "description": "Works everywhere, e.g. X, Mastodon or newsletters"
+                },
+                "custom": {
+                    "name": "Custom"
+                }
             },
-            "sizeHints": {
-                "square": "1080 × 1080 px · Instagram, Facebook, LinkedIn",
-                "instaPost": "1080 × 1350 px · Instagram, Facebook, LinkedIn",
-                "instaPortrait": "1080 × 1440 px · Instagram grid",
-                "instaStory": "1080 × 1920 px · Instagram, TikTok, Snapchat"
-            }
+            "custom": {
+                "tall": "tall",
+                "wide": "wide",
+                "ratio": "Aspect ratio",
+                "width": "Width",
+                "height": "Height",
+                "errors": {
+                    "tooTall": "Too tall – at most 9:21",
+                    "tooWide": "Too wide – at most 4:3",
+                    "tooSmall": "At least {min} px per side",
+                    "tooLarge": "At most {max} px per side",
+                    "invalid": "Enter width and height in whole pixels"
+                }
+            },
+            "namePlaceholder": "Name",
+            "nameTag": "Name",
+            "sublinePlaceholder": "Second line",
+            "sublineTag": "2nd line",
+            "copyrightPlaceholder": "© Photo: name (optional)",
+            "bubbleNone": "None",
+            "copyrightTag": "Copyright"
         },
         "gallery": {
             "title": "Gallery",

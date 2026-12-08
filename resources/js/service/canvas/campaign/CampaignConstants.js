@@ -13,8 +13,10 @@
 export const BannerText = {
     /** Font of the quote */
     quoteFont: 'SanukRegular',
-    /** Font of the name and the subline (always upper case) */
+    /** Font of the name (always upper case) */
     nameFont: 'SanukBold',
+    /** Font of the subline (always upper case) */
+    sublineFont: 'SanukLight', // TEST: was 'SanukBold'
     /** Font size of the quote: f = quoteSizeFactor * W */
     quoteSizeFactor: 0.0492,
     /** Distance between two baselines of the quote, relative to f */
@@ -46,8 +48,14 @@ export const BannerText = {
     maxGapFactor: 4,
     /** The quote shrinks down to this scale, if the banner does not fit */
     minScale: 0.75,
-    /** The name and the subline shrink down to this fraction of their size */
+    /** The name shrinks down to this fraction of its size */
     minNameScale: 0.4,
+    /**
+     * The subline shrinks down to this fraction of its unscaled size (not
+     * of the size after the quote shrank), so it stays legible: about
+     * 26 px on a 1080 px wide image.
+     */
+    minSublineScale: 0.8,
 };
 
 /**
@@ -64,6 +72,8 @@ export const Banner = {
     bottomMarginFactor: 0.03,
     /** Min distance of the highest banner point to the image top, relative to W */
     topMarginFactor: 0.03,
+    /** Max height of the banner's lower left corner above the image bottom, relative to H */
+    maxLiftFactor: 0.25,
     /** Min gap between the logo and the banner, relative to W */
     logoGapFactor: 0.035,
 };
@@ -143,4 +153,10 @@ export const Credit = {
 };
 
 /** Max length of the quote as typed by the user */
-export const MaxQuoteLength = 300;
+export const MaxQuoteLength = 180;
+
+/**
+ * Max length of the subline. Fits beside the bubble at the subline's
+ * minimum size (BannerText.minSublineScale).
+ */
+export const MaxSublineLength = 38;

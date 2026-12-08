@@ -43,7 +43,7 @@ export default class BannerEngine extends DraggableSubEngine {
     }
 
     draw(forceRepaint = false) {
-        this._resetPositionOnResize();
+        this._keepPositionOnResize();
 
         let changed = forceRepaint;
         changed = this._drawElement(changed);
@@ -191,13 +191,14 @@ export default class BannerEngine extends DraggableSubEngine {
     }
 
     /**
-     * Start at the lowest position again, if the image size changed
+     * Keep the banner at the same relative position, if the image size
+     * changed (e.g. while the user drags the format slider)
      */
-    _resetPositionOnResize() {
+    _keepPositionOnResize() {
         const key = `${this._visibleWidth}x${this._visibleHeight}+${this._bleed}`;
 
         if (key !== this._imageSizeKey) {
-            this._layer.resetPosition();
+            this._layer.keepRelativePosition();
             this._imageSizeKey = key;
         }
     }

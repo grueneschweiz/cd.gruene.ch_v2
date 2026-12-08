@@ -1,14 +1,14 @@
 <template>
     <div class="form-group">
-        <label class="mb-0 d-block">{{ photoOnly ? $t('images.campaign.photo') : $t('images.create.background') }}</label>
+        <label v-if="!photoOnly" class="mb-0 d-block">{{ $t('images.create.background') }}</label>
         <div class="d-flex align-items-center">
             <button
                 v-if="photoOnly"
                 :disabled="loading"
-                class="btn btn-secondary btn-sm"
+                class="btn btn-outline-secondary"
                 type="button"
                 @click="$refs.uploader.click()"
-            >{{ backgroundImage ? $t('images.campaign.photoChange') : $t('images.campaign.photoUpload') }}
+            ><i class="mdi mdi-image mr-1" aria-hidden="true"></i>{{ backgroundImage ? $t('images.campaign.photoChange') : $t('images.campaign.photoUpload') }}
             </button>
             <div v-else class="btn-group btn-group-toggle">
                 <label v-if="gradientBackgroundAvailable"
@@ -66,6 +66,11 @@
                     >{{$t('images.create.backgroundImage')}}
                 </label>
             </div>
+            <span
+                v-if="photoOnly && backgroundImage && fileName"
+                :title="fileName"
+                class="ml-3 text-muted text-truncate"
+            >{{ fileName }}</span>
             <div
                 v-if="loading"
                 class="spinner-border spinner-border-sm text-primary ml-2"
@@ -83,7 +88,7 @@
         </div>
 
         <div
-            v-if="backgroundType === backgroundTypes.image && backgroundImage"
+            v-if="!photoOnly && backgroundType === backgroundTypes.image && backgroundImage"
             class="form-group m-background-block__zoom"
         >
             <div
@@ -149,6 +154,7 @@ import {mapGetters} from "vuex";
         data() {
             return {
                 mimeType: null,
+                fileName: null,
                 backgroundTypes: BackgroundTypes,
                 hugeImageSideLenLimit: Math.sqrt(HugeImageSurfaceLimit),
             }
@@ -163,7 +169,8 @@ import {mapGetters} from "vuex";
             /**
              * Only allow uploading a photo (no gradient, icons or
              * transparent background) and do not touch the legal
-             * information (the image won't be shared).
+             * information (the image won't be shared). Shows the file
+             * name; the zoom slider is up to the parent (MImageZoom).
              */
             photoOnly: {
                 type: Boolean,
@@ -303,6 +310,7 @@ import {mapGetters} from "vuex";
 
                 if (this.mimeValidate(blob.type)) {
                     this.mimeType = blob.type;
+                    this.fileName = blob.name;
 
                     this.setNoImageReuse();
 

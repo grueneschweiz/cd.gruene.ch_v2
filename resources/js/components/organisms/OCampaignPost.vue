@@ -1,16 +1,10 @@
 <template>
-    <div class="o-campaign-post">
-        <div class="o-campaign-post__controls-1">
-            <MLogoBlock logo-color="white"/>
-            <MSizeBlock
-                :size-ids="sizeIds"
-                :label-keys="sizeLabelKeys"
-                :hint-keys="sizeHintKeys"
-                hide-dimensions
-            />
-            <MBackgroundBlock photo-only/>
-        </div>
+    <div class="o-campaign-post pb-5 mb-4 pb-lg-0 mb-lg-0">
+        <MLogoBlock logo-color="white"/>
+        <MCampaignFormat/>
+        <MBackgroundBlock photo-only/>
 
+        <!-- fixed on large screens (right column), in the flow on small ones -->
         <OCanvasPreview
             ref="preview"
             :engine="engine"
@@ -20,38 +14,49 @@
             :show-bleed="false"
             :loading="loading"
             :image-background="hasImageBackground"
+            :reserved-height="previewFooterHeight"
+            class="mb-3"
             @ready="onPreviewReady"
             @drawn="onDrawn"
         >
             <template #help>
-                <small v-if="backgroundIsDraggable">{{$t('images.campaign.dragHelp')}}</small>
-                <small v-else>{{$t('images.campaign.dragHelpBanner')}}</small>
+                <!-- before the upload: only the hint to upload a photo -->
+                <p v-if="!hasImageBackground" class="mt-2 mb-1">{{$t('images.campaign.photoMissing')}}</p>
+
+                <template v-else>
+                    <MImageZoom class="mt-1"/>
+                    <small v-if="backgroundIsDraggable" class="d-block">{{$t('images.campaign.dragHelp')}}</small>
+                    <small v-else class="d-block">{{$t('images.campaign.dragHelpBanner')}}</small>
+
+                    <div class="d-none d-lg-block mt-2 mb-1">
+                        <button
+                            :disabled="!!missingHint"
+                            class="btn btn-primary btn-block"
+                            @click="save()"
+                        >{{$t('images.create.generate')}}</button>
+                        <small v-if="missingHint" class="d-block mt-1">{{missingHint}}</small>
+                    </div>
+                </template>
             </template>
         </OCanvasPreview>
 
-        <div class="o-campaign-post__controls-2">
-            <MCampaignTextBlock class="mt-2"/>
-            <MBubbleBlock/>
-            <MCopyright v-if="hasImageBackground" :sync-legal="false"/>
+        <MCampaignTextBlock/>
+        <MBubbleBlock/>
 
-            <div class="d-sm-flex align-items-center mb-3">
-                <button
-                    :disabled="!!missingHint"
-                    class="btn btn-primary"
-                    @click="save()"
-                >{{$t('images.create.generate')}}</button>
-                <small
-                    v-if="missingHint"
-                    class="d-block ml-sm-2"
-                >{{missingHint}}</small>
-            </div>
+        <div v-if="hasImageBackground" class="d-lg-none fixed-bottom bg-light border-top p-2">
+            <button
+                :disabled="!!missingHint"
+                class="btn btn-primary btn-block"
+                @click="save()"
+            >{{$t('images.create.generate')}}</button>
+            <small v-if="missingHint" class="d-block mt-1">{{missingHint}}</small>
         </div>
     </div>
 </template>
 
 <script>
 import {BackgroundTypes} from "../../service/canvas/Constants";
-import {ImageSizeIds} from "../../service/canvas/ImageSizes";
+import {MaxSide, MinSide} from "../../service/campaign/CampaignFormats";
 import CampaignImageEngine from "../../service/canvas/CampaignImageEngine";
 import {BannerText} from "../../service/canvas/campaign/CampaignConstants";
 import {ensureGuillemets} from "../../service/canvas/misc/TextLayout";
@@ -62,9 +67,9 @@ import EngineBindingMixin from "../../mixins/EngineBindingMixin";
 import SnackbarMixin from "../../mixins/SnackbarMixin";
 import OCanvasPreview from "./OCanvasPreview.vue";
 import MLogoBlock from "../molecules/MLogoBlock";
-import MSizeBlock from "../molecules/MSizeBlock";
+import MCampaignFormat from "../molecules/MCampaignFormat";
 import MBackgroundBlock from "../molecules/MBackgroundBlock";
-import MCopyright from "../molecules/MCopyright";
+import MImageZoom from "../molecules/MImageZoom";
 import MCampaignTextBlock from "../molecules/MCampaignTextBlock";
 import MBubbleBlock from "../molecules/MBubbleBlock";
 
@@ -85,9 +90,9 @@ export default {
     components: {
         OCanvasPreview,
         MLogoBlock,
-        MSizeBlock,
+        MCampaignFormat,
         MBackgroundBlock,
-        MCopyright,
+        MImageZoom,
         MCampaignTextBlock,
         MBubbleBlock,
     },
@@ -138,24 +143,8 @@ export default {
         return {
             engine: new CampaignImageEngine(),
             fontsLoaded: false,
-            sizeIds: [
-                ImageSizeIds.square,
-                ImageSizeIds.instaPost,
-                ImageSizeIds.instaPortrait,
-                ImageSizeIds.instaStory,
-            ],
-            sizeLabelKeys: {
-                [ImageSizeIds.square]: 'images.campaign.sizes.square',
-                [ImageSizeIds.instaPost]: 'images.campaign.sizes.instaPost',
-                [ImageSizeIds.instaPortrait]: 'images.campaign.sizes.instaPortrait',
-                [ImageSizeIds.instaStory]: 'images.campaign.sizes.instaStory',
-            },
-            sizeHintKeys: {
-                [ImageSizeIds.square]: 'images.campaign.sizeHints.square',
-                [ImageSizeIds.instaPost]: 'images.campaign.sizeHints.instaPost',
-                [ImageSizeIds.instaPortrait]: 'images.campaign.sizeHints.instaPortrait',
-                [ImageSizeIds.instaStory]: 'images.campaign.sizeHints.instaStory',
-            },
+            // zoom, help text and generate button below the preview
+            previewFooterHeight: 110,
         }
     },
 
@@ -208,7 +197,15 @@ export default {
             return this.name.trim() ? this.name : this.$t('images.campaign.sampleName');
         },
 
+        formatError() {
+            return this.$store.getters['campaign/getFormatError'];
+        },
+
         missingHint() {
+            if (this.formatError) {
+                return this.$t(`images.campaign.custom.errors.${this.formatError}`, {min: MinSide, max: MaxSide});
+            }
+
             if (!this.hasImageBackground) {
                 return this.$t('images.campaign.photoMissing');
             }
@@ -253,7 +250,7 @@ export default {
 
     created() {
         // redraw in any case: use the fonts that did load
-        const families = [BannerText.quoteFont, BannerText.nameFont];
+        const families = [BannerText.quoteFont, BannerText.nameFont, BannerText.sublineFont];
         Promise.allSettled(families.map(family => loadFont(family)))
             .then(results => {
                 this.fontsLoaded = true;

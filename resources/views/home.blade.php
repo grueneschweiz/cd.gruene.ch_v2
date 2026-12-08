@@ -3,6 +3,7 @@
 @section('content')
     <script>
         window.user = {!! json_encode(Auth::user()) !!}
+        window.features = {!! json_encode(['campaignPost' => (bool) config('app.features.campaign_post')]) !!}
     </script>
     <div id="spa-root">
         <div class="loader d-none">

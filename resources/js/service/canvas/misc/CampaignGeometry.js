@@ -228,7 +228,9 @@ export function bubbleY(bubble, banner, overlap) {
 
 /**
  * Range of the banner's originY: below the logo, above the image bottom and
- * leaving room for the bubble.
+ * leaving room for the bubble. Its lower left corner stays in the lowest
+ * quarter of the image (Banner.maxLiftFactor). If the limits conflict, the
+ * lower one wins (clampBannerY).
  *
  * @param {{
  *     width: number,
@@ -265,7 +267,16 @@ export function bannerLimits({width, height, bleed, banner, logo, bubble, overla
         bottom = Math.min(bottom, edgeAtTip - bannerHeight + (bubble.tipX - originX) * TAN);
     }
 
-    return {top, bottom, fits: top <= bottom};
+    // the content fits, if there is room between the logo and the bubble
+    const fits = top <= bottom;
+
+    // the lower left corner may be lifted into the lowest quarter only. A
+    // user preference, not a layout need: it doesn't affect fits.
+    const lowestLift = imageBottom - Banner.maxLiftFactor * height
+        - bannerHeight - (originX - bleed) * TAN;
+    top = Math.max(top, lowestLift);
+
+    return {top, bottom, fits};
 }
 
 /**

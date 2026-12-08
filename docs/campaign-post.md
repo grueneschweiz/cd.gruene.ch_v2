@@ -13,29 +13,46 @@ existing editor and its style sets are unchanged.
 
 - A menu item "Wahlkampf-Post", right after "Bild erstellen", open to everyone.
   The page is at `/images/campaign`.
-- **Formats:** 1:1 (1080×1080), 4:5 (1080×1350), 3:4 (1080×1440, new) and
-  9:16 (1080×1920). The dropdown shows short labels; the pixel size and platforms
-  are shown below it.
-- **Photo** is the only background. It can be dragged and zoomed.
+- **Layout:** form on the left; on large screens the preview stays fixed on the
+  right, with the zoom slider, the drag hint and "Bild generieren" below it. On
+  small screens the preview follows the photo, and "Bild generieren" sits in a
+  bar fixed to the bottom of the screen.
+- **Format** (`MCampaignFormat`, logic in `service/campaign/CampaignFormats.js`):
+  five tiles, Beitrag 4:5 (1080×1350, default), Insta hoch 3:4 (1080×1440),
+  Story 9:16 (1080×1920), Quadrat 1:1 (1080×1080) and Eigenes. Each tile shows
+  its ratio. "Welches Format?" opens an overview with the use and pixel size of
+  each format.
+  - Eigenes: a logarithmic ratio slider from 9:21 to 4:3 that snaps to 9:21,
+    9:16, 3:4, 4:5, 1:1 and 4:3, plus width and height inputs.
+  - Custom sizes must be 600–4000 px per side, within 9:21 to 4:3. Invalid
+    input shows an error, keeps the last valid size and blocks generating.
+  - The banner keeps its relative position when the format changes.
+- **Photo** is the only background. The file name is shown next to the button.
+  It can be dragged and zoomed.
 - **Quote:**
   - Set in SanukOT-Regular, justified, with the last line left-aligned.
   - «» are added automatically unless the user typed them.
-  - Limited to 300 characters, with a counter.
+  - Limited to 180 characters, with a counter inside the field.
+- **Text fields** have no labels: each looks like the poster element it fills
+  and carries a small tag inside (counter, "Name", "2. Zeile", "Copyright").
   - The text shrinks automatically, down to 75 %, when the banner would not fit.
 - **Name and optional second line:** set in SanukBold capitals. Each line shrinks
-  on its own to fit the width.
+  on its own to fit the width. The second line is limited to 38 characters and
+  never gets smaller than about 26 px on a 1080 px image
+  (`BannerText.minSublineScale`).
 - **Banner:** grows with the text and can be dragged up and down. It is kept
-  between the logo and the bottom edge.
+  between the logo and the bottom edge, and its lower left corner can be lifted
+  at most to 1/4 of the image height (`Banner.maxLiftFactor`).
 - **Bubble:**
-  - Can be switched on and off; it is on by default.
-  - Languages: "Grüne wählen", "Votez Vert-e-s" or "Vota Verde". The language is
-    preset from the logo type and can be changed.
+  - One button group: "Ohne", "Grüne wählen", "Votez Vert-e-s" or "Vota Verde".
+  - The language is preset from the logo type and can be changed.
   - It follows the banner. The name is narrowed so that it doesn't run into the
     bubble.
-- **Photo credit:** optional, drawn vertically along the left edge.
+- **Photo credit:** optional, drawn horizontally in the top right corner.
 - **Preview:**
   - Shows sample text until the user types their own.
-  - "Bild generieren" stays disabled until there is a photo, a quote and a name.
+  - "Bild generieren" stays disabled until there is a photo, a quote, a name and
+    a valid format.
 - **Saving is private.** Only the final image is uploaded, with
   `images.private = true`. There is no raw photo upload and no legal form.
 
@@ -70,7 +87,7 @@ the route.
 
 ## Verified
 
-- JS tests: 92 passing (`npm test`).
+- JS tests: 101 passing (`npm test`).
 - PHPUnit: 210 tests. The 6 failures are environmental: they need the licensed
   fonts and vector logo templates. `ImagePrivateTest` passes. PHPStan reports no
   errors.
@@ -92,6 +109,13 @@ the route.
 
 ## Deployment notes
 
+- **Feature flag:** the page and its menu entry are hidden unless
+  `APP_FEATURE_CAMPAIGN_POST=true` is set in `.env`. After changing it on the
+  server, run `php artisan config:cache` (deploy.sh does that on deploy).
+- The subline is set in SanukOT-Light for now (marked `TEST` in
+  `CampaignConstants.js` and `fonts.blade.php`), so `SanukOT-Light.otf` must be
+  on the server too, next to SanukOT-Regular.
+
 - Run the migration (`deploy.sh -m`).
 - `deploy.sh` syncs `storage/app/fonts` with `--delete`. Deploy only from a machine
   that has all the real fonts, otherwise the fonts on the server are deleted.
@@ -100,16 +124,9 @@ the route.
 
 ## Next steps
 
-1. **Alignment of the bubble.** Check its position against the reference in all
-   four formats and all three languages:
-   - the overlap with the banner
-   - the right and bottom margins
-   - the space left for the name
-   The factors are in `CampaignConstants.js` (`Bubble`, `BubbleShapes`).
-2. **Formats and descriptions.**
-   - Review the format list and the texts (labels and the hint line below the
-     dropdown) in DE, FR and EN.
-   - The UI has no Italian translation (de, fr and en only).
+1. ~~Alignment of the bubble~~: checked, it stays as it is.
+2. ~~Formats and descriptions~~: replaced by the format tiles (see above).
+   - Check the FR and EN texts of the new form.
    - Decide whether 3:4 should also be offered in the editor.
 3. **Testing the download.**
    - Generate, upload and download in every format. The result must be exactly
@@ -125,7 +142,6 @@ the route.
 - Text details:
   - the justification limit (`maxGapFactor`)
   - hyphenation of long words
-  - the size of the second line
 - Switch `ABar` to the new `FontLoader`.
 - Silence the "Image engine not yet initialized" debug logs, which already
   existed before this work.

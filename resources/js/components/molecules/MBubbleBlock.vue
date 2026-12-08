@@ -1,28 +1,9 @@
 <template>
     <div class="m-bubble-block form-group">
-        <label
-            class="mb-0"
-            for="bubble-switch"
-        >{{$t('images.campaign.bubble')}}</label>
-        <div class="custom-control custom-switch">
-            <input
-                class="custom-control-input"
-                id="bubble-switch"
-                type="checkbox"
-                v-model="showBubble"
-            >
-            <label
-                class="custom-control-label"
-                for="bubble-switch"
-            >{{$t('images.campaign.bubbleShow')}}</label>
-        </div>
-
         <AButtonGroup
-            v-if="showBubble"
-            class="mt-2"
             :options="options"
-            :title="$t('images.campaign.bubbleLanguage')"
-            v-model="bubbleLang"
+            :title="$t('images.campaign.bubble')"
+            v-model="choice"
         />
     </div>
 </template>
@@ -35,29 +16,32 @@
     import {bubbleLangForLogo} from "../../service/campaign/BubbleLanguage";
     import {loadBubbleImage} from "../../service/campaign/BubbleImages";
 
+    /** Value of the "without bubble" option */
+    const none = 'none';
+
     /**
-     * Show or hide the "GRÜNE WÄHLEN" bubble and choose its language.
+     * Show or hide the "GRÜNE WÄHLEN" bubble and choose its language, in
+     * one control: "Ohne" hides the bubble, a language shows it.
      *
      * The language is preset from the logo. A manual choice sticks until
-     * the next logo change.
+     * the next logo change. Hiding the bubble keeps the language.
      */
     export default {
         name: "MBubbleBlock",
         components: {AButtonGroup},
         mixins: [CanvasStoreMixin, SnackbarMixin],
 
-        data() {
-            return {
-                // the texts on the bubbles: not translated
-                options: [
+        computed: {
+            options() {
+                return [
+                    {value: none, text: this.$t('images.campaign.bubbleNone')},
+                    // the texts on the bubbles: not translated
                     {value: BubbleLanguages.de, text: 'Grüne wählen'},
                     {value: BubbleLanguages.fr, text: 'Votez Vert-e-s'},
                     {value: BubbleLanguages.it, text: 'Vota Verde'},
-                ],
-            }
-        },
+                ];
+            },
 
-        computed: {
             logoType() {
                 return this.canvasGetter('getLogoType');
             },
@@ -68,6 +52,21 @@
                 },
                 set(value) {
                     this.$store.dispatch('campaign/setShowBubble', value);
+                }
+            },
+
+            choice: {
+                get() {
+                    return this.showBubble ? this.bubbleLang : none;
+                },
+                set(value) {
+                    if (value === none) {
+                        this.showBubble = false;
+                        return;
+                    }
+
+                    this.bubbleLang = value;
+                    this.showBubble = true;
                 }
             },
 

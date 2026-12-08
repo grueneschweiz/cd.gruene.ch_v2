@@ -1,11 +1,13 @@
 import BaseImageEngine from "./BaseImageEngine";
 import BackgroundEngine from "./engines/BackgroundEngine";
+import BackgroundPortrait from "./elements/background/BackgroundPortrait";
+import CopyrightLayerCampaign from "./layers/CopyrightLayerCampaign";
 import LogoEngine from "./engines/LogoEngine";
 import BannerEngine from "./engines/BannerEngine";
 import BubbleEngine from "./engines/BubbleEngine";
 import CopyrightEngine from "./engines/CopyrightEngine";
 import LogoLayerCampaign from "./layers/logo/LogoLayerCampaign";
-import {Alignments, BackgroundTypes} from "./Constants";
+import {BackgroundTypes} from "./Constants";
 import {Credit} from "./campaign/CampaignConstants";
 
 /**
@@ -75,13 +77,11 @@ export default class CampaignImageEngine extends BaseImageEngine {
             this._context,
             (canvas, context) => new LogoLayerCampaign(canvas, context)
         );
-        this._backgroundEngine = new BackgroundEngine(this._events, this._canvas, this._context);
+        this._backgroundEngine = new BackgroundEngine(this._events, this._canvas, this._context, BackgroundPortrait);
         this._bannerEngine = new BannerEngine(this._events, this._canvas, this._context);
         this._bubbleEngine = new BubbleEngine(this._events, this._canvas, this._context);
-        this._copyrightEngine = new CopyrightEngine(this._events, this._canvas, this._context);
-
-        // the logo is on the left, so the photo credit runs along the left edge
-        this._setProperty('_alignment', Alignments.right);
+        // the photo credit sits in the top right corner, opposite the logo
+        this._copyrightEngine = new CopyrightEngine(this._events, this._canvas, this._context, CopyrightLayerCampaign);
     }
 
     set campaignText(text) {

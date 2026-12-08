@@ -13,6 +13,8 @@ const state = () => ({
     /** the loaded bubble: {image: HTMLImageElement, lang: string} */
     bubble: null,
     bubbleIsLoading: false,
+    /** error code of an invalid custom format (see validateSize), null if valid */
+    formatError: null,
 });
 
 const getters = {
@@ -24,6 +26,7 @@ const getters = {
     getBubbleLang: state => state.bubbleLang,
     getBubble: state => state.bubble,
     getBubbleIsLoading: state => state.bubbleIsLoading,
+    getFormatError: state => state.formatError,
 };
 
 const mutations = {
@@ -35,6 +38,7 @@ const mutations = {
     setBubbleLang: (state, lang) => state.bubbleLang = lang,
     setBubble: (state, bubble) => state.bubble = bubble,
     setBubbleIsLoading: (state, loading) => state.bubbleIsLoading = loading,
+    setFormatError: (state, error) => state.formatError = error,
 };
 
 const actions = {
@@ -46,6 +50,7 @@ const actions = {
     setBubbleLang: ({commit}, lang) => commit('setBubbleLang', lang),
     setBubble: ({commit}, bubble) => commit('setBubble', bubble),
     setBubbleIsLoading: ({commit}, loading) => commit('setBubbleIsLoading', loading),
+    setFormatError: ({commit}, error) => commit('setFormatError', error),
 };
 
 export default {

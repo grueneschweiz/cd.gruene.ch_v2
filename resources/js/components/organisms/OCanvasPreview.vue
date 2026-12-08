@@ -87,6 +87,14 @@ export default {
             type: String,
             default: null,
         },
+        /**
+         * Height in px of the content below the canvas (help slot), that
+         * must stay visible on large screens.
+         */
+        reservedHeight: {
+            type: Number,
+            default: 0,
+        },
     },
 
     data() {
@@ -152,7 +160,7 @@ export default {
             const vh = this.viewHeight;
             const vw = this.viewWidth;
 
-            const maxHeight = vw < 768 ? 250 : vh - paddingY;
+            const maxHeight = vw < 768 ? 250 : vh - paddingY - this.reservedHeight;
             const maxWidth = vw < 768 ? vw - paddingX : vw - this.canvasZoneLeft - paddingX;
 
             const imgHeight = this.canvasHeight / 2;

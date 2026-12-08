@@ -324,30 +324,59 @@
             "sampleName": "Prénom Nom",
             "textMissing": "Saisissez une citation et votre nom pour créer le post.",
             "text": "Citation",
-            "textPlaceholder": "Pourquoi devrait-on voter pour vous ?",
-            "textHelp": "Les guillemets «» sont ajoutés automatiquement.",
+            "textPlaceholder": "Citation – les « » sont ajoutés",
             "tooMuchText": "Le texte ne rentre pas. Raccourcissez-le ou choisissez un format plus haut.",
             "name": "Nom",
             "subline": "Deuxième ligne",
-            "sublineOptional": "facultatif, p. ex. candidate au Conseil national",
             "bubble": "Bulle",
-            "bubbleShow": "Afficher la bulle",
-            "bubbleLanguage": "Langue",
             "bubbleLoadingFailed": "La bulle n'a pas pu être chargée.",
             "dragHelp": "Faites glisser la bande et la photo dans la position de votre désir.",
             "dragHelpBanner": "Faites glisser la bande dans la position de votre désir.",
-            "sizes": {
-                "square": "Carré 1:1",
-                "instaPost": "Portrait 4:5",
-                "instaPortrait": "Portrait 3:4",
-                "instaStory": "Story 9:16"
+            "format": "Format",
+            "formatOverview": "Quel format ?",
+            "formatOverviewTitle": "Quel format ?",
+            "formats": {
+                "post": {
+                    "name": "Publication",
+                    "description": "Pour les publications sur Instagram, Facebook et LinkedIn"
+                },
+                "portrait": {
+                    "name": "Insta haut",
+                    "description": "Remplit la grille du profil Instagram. Uniquement en publiant dans l’app."
+                },
+                "story": {
+                    "name": "Story",
+                    "description": "Pour les stories Instagram et Facebook, TikTok et le statut WhatsApp"
+                },
+                "square": {
+                    "name": "Carré",
+                    "description": "Convient partout, p. ex. X, Mastodon ou newsletter"
+                },
+                "custom": {
+                    "name": "Libre"
+                }
             },
-            "sizeHints": {
-                "square": "1080 × 1080 px · Instagram, Facebook, LinkedIn",
-                "instaPost": "1080 × 1350 px · Instagram, Facebook, LinkedIn",
-                "instaPortrait": "1080 × 1440 px · grille Instagram",
-                "instaStory": "1080 × 1920 px · Instagram, TikTok, Snapchat"
-            }
+            "custom": {
+                "tall": "haut",
+                "wide": "large",
+                "ratio": "Proportions",
+                "width": "Largeur",
+                "height": "Hauteur",
+                "errors": {
+                    "tooTall": "Trop haut – au maximum 9:21",
+                    "tooWide": "Trop large – au maximum 4:3",
+                    "tooSmall": "Au moins {min} px par côté",
+                    "tooLarge": "Au maximum {max} px par côté",
+                    "invalid": "Saisissez la largeur et la hauteur en pixels entiers"
+                }
+            },
+            "namePlaceholder": "Nom",
+            "nameTag": "Nom",
+            "sublinePlaceholder": "Deuxième ligne",
+            "sublineTag": "2e ligne",
+            "copyrightPlaceholder": "© Photo : nom (facultatif)",
+            "bubbleNone": "Sans",
+            "copyrightTag": "Copyright"
         },
         "gallery": {
             "title": "Galerie",

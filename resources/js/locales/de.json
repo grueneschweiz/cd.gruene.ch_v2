@@ -324,30 +324,59 @@
             "sampleName": "Vorname Nachname",
             "textMissing": "Gib ein Zitat und deinen Namen ein, um den Post zu erstellen.",
             "text": "Zitat",
-            "textPlaceholder": "Warum sollen die Leute dich wählen?",
-            "textHelp": "Die Anführungszeichen «» werden automatisch ergänzt.",
+            "textPlaceholder": "Zitat – « » werden ergänzt",
             "tooMuchText": "Der Text hat keinen Platz. Kürze ihn oder wähle ein höheres Format.",
             "name": "Name",
             "subline": "Zweite Zeile",
-            "sublineOptional": "optional, z.B. Kandidatin für den Nationalrat",
             "bubble": "Sprechblase",
-            "bubbleShow": "Sprechblase anzeigen",
-            "bubbleLanguage": "Sprache",
             "bubbleLoadingFailed": "Die Sprechblase konnte nicht geladen werden.",
             "dragHelp": "Ziehe das Band und das Foto in die Position deiner Wahl.",
             "dragHelpBanner": "Ziehe das Band in die Position deiner Wahl.",
-            "sizes": {
-                "square": "Quadratisch 1:1",
-                "instaPost": "Hochformat 4:5",
-                "instaPortrait": "Hochformat 3:4",
-                "instaStory": "Story 9:16"
+            "format": "Format",
+            "formatOverview": "Welches Format?",
+            "formatOverviewTitle": "Welches Format?",
+            "formats": {
+                "post": {
+                    "name": "Beitrag",
+                    "description": "Für Feed-Posts auf Instagram, Facebook und LinkedIn"
+                },
+                "portrait": {
+                    "name": "Insta hoch",
+                    "description": "Füllt das Instagram-Profilraster. Nur beim Posten direkt in der App."
+                },
+                "story": {
+                    "name": "Story",
+                    "description": "Für Storys auf Instagram und Facebook, TikTok und WhatsApp-Status"
+                },
+                "square": {
+                    "name": "Quadrat",
+                    "description": "Passt überall, z. B. X, Mastodon oder Newsletter"
+                },
+                "custom": {
+                    "name": "Eigenes"
+                }
             },
-            "sizeHints": {
-                "square": "1080 × 1080 px · Instagram, Facebook, LinkedIn",
-                "instaPost": "1080 × 1350 px · Instagram, Facebook, LinkedIn",
-                "instaPortrait": "1080 × 1440 px · Instagram-Raster",
-                "instaStory": "1080 × 1920 px · Instagram, TikTok, Snapchat"
-            }
+            "custom": {
+                "tall": "hoch",
+                "wide": "breit",
+                "ratio": "Seitenverhältnis",
+                "width": "Breite",
+                "height": "Höhe",
+                "errors": {
+                    "tooTall": "Zu hoch – höchstens 9:21",
+                    "tooWide": "Zu breit – höchstens 4:3",
+                    "tooSmall": "Mindestens {min} px pro Seite",
+                    "tooLarge": "Höchstens {max} px pro Seite",
+                    "invalid": "Gib Breite und Höhe in ganzen Pixeln ein"
+                }
+            },
+            "namePlaceholder": "Name",
+            "nameTag": "Name",
+            "sublinePlaceholder": "Zweite Zeile",
+            "sublineTag": "2. Zeile",
+            "copyrightPlaceholder": "© Foto: Name (optional)",
+            "bubbleNone": "Ohne",
+            "copyrightTag": "Copyright"
         },
         "gallery": {
             "title": "Galerie",

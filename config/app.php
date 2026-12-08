@@ -410,6 +410,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Feature flags
+    |--------------------------------------------------------------------------
+    |
+    | Hide features that are deployed but not yet released. The flags are
+    | passed to the frontend (window.features).
+    |
+    | campaign_post: the "Wahlkampf-Post" page and its menu entry
+    |
+    */
+
+    'features' => [
+        'campaign_post' => (bool) env('APP_FEATURE_CAMPAIGN_POST', false),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Canton Configuration
     |--------------------------------------------------------------------------
     |

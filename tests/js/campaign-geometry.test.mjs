@@ -198,3 +198,21 @@ test('the tail never reaches the quote', () => {
 test('no logo, no logo rectangle', () => {
     assert.equal(logoRect({logoWidth: 0, logoHeight: 0, width: 1080, bleed: 0}), null);
 });
+
+test('the lower left corner of the banner stays in the lowest quarter', () => {
+    let reached = 0;
+    for (const [name, [width, height]] of Object.entries(formats)) {
+        for (const lineCount of [1, 3, 6]) {
+            const {layout, limits} = scene({width, height, bleed: 35, lineCount});
+            const highest = {originX: layout.originX, originY: clampBannerY(Number.NEGATIVE_INFINITY, limits), height: layout.height};
+            const corner = rotatedEdgeY(highest, 35, 'bottom');
+
+            assert.ok(corner >= 35 + 0.75 * height - 1e-6, `${name}, ${lineCount} lines: corner at ${corner}`);
+            assert.ok(limits.fits, `${name}, ${lineCount} lines: still fits`);
+            reached += Math.abs(corner - (35 + 0.75 * height)) < 1e-6 ? 1 : 0;
+        }
+    }
+
+    // the limit applies, unless the logo pushes a tall banner further down
+    assert.ok(reached > 0);
+});

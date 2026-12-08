@@ -19,6 +19,14 @@ export default class BannerLayerCampaign extends BarLayer {
         this._originX = 0;
         this._limits = {top: 0, bottom: 0};
 
+        /**
+         * Position within the limits (0: highest, 1: lowest) to restore,
+         * as soon as the limits for the new image size are known.
+         *
+         * @type {number|null}
+         */
+        this._pendingRelativeY = null;
+
         // DraggableLayer starts dragging, which would move the banner by the
         // first mouse position
         this._dragging = false;
@@ -36,6 +44,14 @@ export default class BannerLayerCampaign extends BarLayer {
      */
     set limits(limits) {
         this._setProperty('_limits', limits);
+
+        if (this._pendingRelativeY !== null) {
+            const {top, bottom} = limits;
+            const y = top < bottom ? top + this._pendingRelativeY * (bottom - top) : bottom;
+
+            this._setProperty('_y', this._pendingRelativeY >= 1 ? Number.POSITIVE_INFINITY : y);
+            this._pendingRelativeY = null;
+        }
     }
 
     /**
@@ -49,7 +65,21 @@ export default class BannerLayerCampaign extends BarLayer {
      * Move the banner back to its lowest position
      */
     resetPosition() {
+        this._pendingRelativeY = null;
         this._setProperty('_y', Number.POSITIVE_INFINITY);
+    }
+
+    /**
+     * The image size changes: keep the banner at the same relative
+     * position within its limits. Applied with the next limits.
+     */
+    keepRelativePosition() {
+        const {top, bottom} = this._limits;
+        const y = this._getBlockYpos();
+
+        this._pendingRelativeY = !Number.isFinite(this._y) || top >= bottom || y >= bottom
+            ? 1
+            : Math.max(0, (y - top) / (bottom - top));
     }
 
     _drag(pos) {

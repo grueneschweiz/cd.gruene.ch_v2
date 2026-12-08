@@ -177,8 +177,10 @@ export default class BannerCampaign extends DrawBase {
         this._context.textBaseline = 'alphabetic';
 
         this._drawQuote(layout);
-        const nameFits = this._drawSingleLine(this._name, layout.nameBaseline, layout.nameFontSize, layout.nameWidth, layout.startU);
-        const sublineFits = this._drawSingleLine(this._subline, layout.sublineBaseline, layout.sublineFontSize, layout.sublineWidth, layout.startU);
+        const nameFits = this._drawSingleLine(this._name, BannerText.nameFont, layout.nameBaseline, layout.nameFontSize, layout.nameWidth, layout.startU,
+            layout.nameFontSize * BannerText.minNameScale);
+        const sublineFits = this._drawSingleLine(this._subline, BannerText.sublineFont, layout.sublineBaseline, layout.sublineFontSize, layout.sublineWidth, layout.startU,
+            this._minSublineSize(layout.sublineFontSize));
 
         this._fits = !layout.overflow && nameFits && sublineFits;
 
@@ -200,26 +202,36 @@ export default class BannerCampaign extends DrawBase {
     }
 
     /**
+     * Relative to the unscaled subline size, so the subline stays legible
+     * if the quote shrank. Never larger than the subline itself.
+     */
+    _minSublineSize(sublineFontSize) {
+        const unscaled = BannerText.quoteSizeFactor * this._imageWidth * BannerText.sublineSizeRatio;
+
+        return Math.min(sublineFontSize, unscaled * BannerText.minSublineScale);
+    }
+
+    /**
      * Draw the name or the subline. It shrinks to fit the given width.
      *
      * @returns {boolean} fits
      */
-    _drawSingleLine(text, baseline, maxSize, maxWidth, x) {
+    _drawSingleLine(text, font, baseline, maxSize, maxWidth, x, minSize) {
         if (!text || baseline === null) {
             return true;
         }
 
         const measureAt = (str, size) => {
-            this._context.font = this._font(BannerText.nameFont, size);
+            this._context.font = this._font(font, size);
             return this._context.measureText(str).width;
         };
 
         const {size, fits} = fitSingleLine(text, maxWidth, measureAt, {
             maxSize,
-            minSize: maxSize * BannerText.minNameScale,
+            minSize,
         });
 
-        this._context.font = this._font(BannerText.nameFont, size);
+        this._context.font = this._font(font, size);
         this._context.fillText(text, x, baseline);
 
         return fits;

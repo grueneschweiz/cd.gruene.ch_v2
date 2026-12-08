@@ -7,6 +7,7 @@ import ImageGallery from "./components/pages/ImageGallery";
 import UserLogout from "./components/pages/UserLogout";
 import LogoDownload from "./components/pages/LogoDownload";
 import FeedbackIndex from "./components/pages/FeedbackIndex";
+import {featureEnabled} from "./service/Features";
 
 export const routes = [
     {
@@ -21,11 +22,12 @@ export const routes = [
         props: (route) => ({query: route.query.q}),
         name: 'gallery'
     },
-    {
+    // hidden behind a feature flag until it's released (APP_FEATURE_CAMPAIGN_POST)
+    ...(featureEnabled('campaignPost') ? [{
         path: '/images/campaign',
         component: CampaignPostCreate,
         name: 'campaignPost',
-    },
+    }] : []),
     {
         path: '/admin/users/create',
         component: UserIndex,

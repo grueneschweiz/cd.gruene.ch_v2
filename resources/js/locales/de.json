@@ -9,7 +9,6 @@
         "logos_download": "Logo herunterladen",
         "profile": "Profil",
         "logout": "Abmelden",
-        "translate": "Übersetzen",
         "feedback": "Feedback"
     },
     "nav": {
@@ -364,17 +363,6 @@
         "groups": "Gruppen",
         "groupsHelptext": "Die ausgewählten Gruppen können dieses Logo verwenden",
         "not_found": "Logo konnte nicht geladen werden. Bitte erneut versuchen."
-    },
-    "translate": {
-        "title": "Übersetzen helfen",
-        "intro": "Sind dir unpassende oder fehlende Übersetzungen aufgefallen? Trage zur Verbesserung bei!",
-        "login": "Wir verwenden {link} als Übersetzungsplatform. Du kannst dich mit folgenden Zugangsdaten anmelden:",
-        "username": "Username: {username}",
-        "password": "Passwort: {password}",
-        "startButton": "Anmelden und Übersetzen",
-        "loadingCredentialsFailed": "Crowdin-Anmeldedaten konnten nicht geladen werden.",
-        "credentials": "Zugangsdaten fürs Übersetzen",
-        "signInTroubles": "Crowdin funktioniert am besten mit dem Chrome-Browser. Wenn du Probleme bei der Anmeldung hast, versuche es erneut mit Chrome."
     },
     "feedback": {
         "title": "Wir 💚 dein Feedback",

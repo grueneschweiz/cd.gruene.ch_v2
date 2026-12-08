@@ -2,8 +2,6 @@
 _Easily generate images in the corporate design of the swiss 
 [GREENS](https://gruene.ch) and the [young greens](https://jungegruene.ch)._
 
-[![Crowdin](https://badges.crowdin.net/cdgruenech/localized.svg)](https://crowdin.com/project/cdgruenech)
-
 ## What?
 This tools aims to provide a simple way to generate images conforming the 
 corporate design rules. It's designed to be so simple to use, that no further 
@@ -99,19 +97,10 @@ The PHP Composer runs directly on the `imagery` container.
 All mail you send out of the application will be caught by Mailhog. Access it
 on [localhost:8020](http://localhost:8020)
 
-#### Crowdin
-All translation is done with [crowdin](https://crowdin.com). To translate 
-in-context visit [localhost:3000/?translate=true&lang=zu](https://localhost:3000/?translate=true&lang=zu).
-
-**Crowdin integration**
-
-See the Github Action [`.github/workflows/l10n.yml`](.github/workflows/l10n.yml).
-
-* **Github to Crowdin**: on every push to the `dev` branch all strings are added
-  to crowdin.
-* **Crowdin to Github**: Crowdin pushes new translations to the `l10n_crowdin`
-  branch on any push to `dev` and on every pull request on `dev` or `master`.
-  To get the new translations merge `l10n_crowdin` in your branch.
+#### Translations
+German, French and English are written directly in the repository. See
+[docs/translations.md](docs/translations.md) for where the strings live, the
+conventions and the fixed terms.
 
 #### VueJS
 The easiest way to debug Vue 2 is to just write `debugger` in the code when needed:
@@ -121,7 +110,7 @@ https://v2.vuejs.org/v2/cookbook/debugging-in-vscode.html?redirect=true#Simple-D
 See the single sign-on docs [docs/sso.md](docs/sso.md).
 
 ## Github Actions
-We use actions to test the application and for the localization.
+We use actions to test the application.
 
 ### Testing
 
@@ -156,11 +145,8 @@ openssl enc \
     | tar -xzv
 ```
 
-#### Localization
-See the [crowdin](#crowdin) section.
-
-
 ## More Docs
 
 * Single sign-on [docs/sso.md](docs/sso.md).
+* Translations [docs/translations.md](docs/translations.md).
 * How to add a logo [docs/logo.md](docs/logo.md).

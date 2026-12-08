@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Auth;
 
 class Localization
 {
-    const ACCEPTED_LANGS = ['fr', 'de', 'zu', 'en'];
+    const ACCEPTED_LANGS = ['fr', 'de', 'en'];
     const FALLBACK_LANG = 'en';
 
     /**

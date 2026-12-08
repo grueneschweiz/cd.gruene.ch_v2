@@ -25,7 +25,6 @@
             <MMenuItem materialIcon="power-settings-new" to="/user/logout">{{$t('route.logout')}}</MMenuItem>
         </ul>
         <ul class="o-menu__item-list o-menu__item-list--small o-menu__item-list--horizontal list-unstyled mt-3">
-            <MMenuItem :exact="false" class="pr-4" to="/help/translate">{{$t('route.translate')}}</MMenuItem>
             <MMenuItem :exact="false" class="pr-4" to="/help/feedback">{{$t('route.feedback')}}</MMenuItem>
         </ul>
     </nav>

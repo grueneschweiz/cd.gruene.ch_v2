@@ -214,11 +214,6 @@ Route::prefix('api/1')->middleware('auth.federated')->group(function () {
         ->name('fonts');
 
     /**
-     * Crowdin
-     */
-    Route::get('/crowdin/credentials', 'CrowdinController@showCredentials');
-
-    /**
      * Feedback
      */
     Route::get('/feedback/recipients', 'FeedbackController@showRecipients');

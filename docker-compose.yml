@@ -45,7 +45,8 @@ services:
       - NODE_OPTIONS=--max-old-space-size=5120
     volumes:
       - ./:/home/node/app:cached
-    command: yarn watch
+    # node:lts (v26+) ships without yarn
+    command: npx --yes yarn@1.22.22 watch
     container_name: imagery_node
     ports:
       - '3000:3000'

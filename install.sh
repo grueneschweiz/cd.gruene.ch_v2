@@ -13,11 +13,12 @@ docker compose pull
 docker compose build app
 
 # install dependencies
+# node:lts (v26+) ships without yarn, so it runs through npx
 docker compose run -uroot app chown -R www-data:www-data /var/www/html
 docker compose run app composer install
 docker compose run -uroot node npm install -g cross-env
 docker compose run -uroot node chown -R node:node /home/node/app
-docker compose run node yarn install --frozen-lockfile --production=false
+docker compose run node npx --yes yarn@1.22.22 install --frozen-lockfile --production=false
 
 # start up containers
 docker compose up -d
@@ -60,7 +61,7 @@ docker compose exec -T app php artisan migrate:fresh
 docker compose exec -T app php artisan db:seed --class=DemoSeeder
 
 # generate mix manifest
-docker compose run node yarn production
+docker compose run node npx --yes yarn@1.22.22 production
 
 # fully restart all containers (else there is a problem with the application key)
 docker compose down

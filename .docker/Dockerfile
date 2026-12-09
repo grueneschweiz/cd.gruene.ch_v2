@@ -1,4 +1,4 @@
-FROM php:8.3-apache
+FROM php:8.6-apache
 
 # update the repository sources list
 # and install basic dependencies

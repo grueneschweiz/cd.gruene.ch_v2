@@ -4,7 +4,9 @@ set -euo pipefail
 
 # path to the file with the configurations
 # the config must follow the following pattern
-# name  user@host   site path   composer path
+# name  user@host   site path   composer path   [php path]
+# php path is optional (default: php). Set it, if the CLI default of the
+# host is not the PHP version the app needs, e.g. php8.5 or a full path
 siteconffile='deploy.conf'
 
 ##########################################
@@ -22,9 +24,9 @@ getConfigs() {
     while read -r line; do
         local config=(${line})
 
-        if [ "4" -ne "${#config[@]}" ]; then
+        if [ "4" -ne "${#config[@]}" ] && [ "5" -ne "${#config[@]}" ]; then
             echoerr "ERROR: Invalid config for '${config[0]}'."
-            echoerr "4 values expected but ${#config[@]} found."
+            echoerr "4 or 5 values expected but ${#config[@]} found."
             exit 2
         fi
 
@@ -52,6 +54,7 @@ deploysingle() {
     local quiet=$5
     local skipassets=$6
     local migrations=$7
+    local php="$8"
 
     if [ -z "$host" ]; then
         echoerr "ERROR: Missing host argument"
@@ -59,6 +62,13 @@ deploysingle() {
 
     if [ -z "$target" ]; then
         echoerr "ERROR: Missing target argument"
+    fi
+
+    # composer.json requires PHP ^8.5
+    if ! ssh "$host" "\"$php\" -r 'exit(version_compare(PHP_VERSION, \"8.5\", \">=\") ? 0 : 1);'"; then
+        echoerr "ERROR: '$php' on the remote host is missing or older than PHP 8.5."
+        echoerr "Set the php path in $siteconffile."
+        exit 3
     fi
 
     if [[ "0" == "$skipassets" ]]; then
@@ -85,19 +95,19 @@ deploysingle() {
             exit 3
         fi
 
-        ssh "$host" "\"$composer\" --working-dir=\"${target}\" install --no-dev"
+        ssh "$host" "\"$php\" \"$composer\" --working-dir=\"${target}\" install --no-dev"
     fi
 
     if [[ "0" != "$migrations" ]]; then
-        ssh "$host" "cd \"${target}\" && php artisan migrate --force"
+        ssh "$host" "cd \"${target}\" && \"$php\" artisan migrate --force"
     fi
 
     ssh "$host" "cd \"${target}\" " \
-                "&& php artisan cache:clear " \
-                "&& php artisan config:clear " \
-                "&& php artisan config:cache " \
-                "&& php artisan route:clear " \
-                "&& php artisan route:cache"
+                "&& \"$php\" artisan cache:clear " \
+                "&& \"$php\" artisan config:clear " \
+                "&& \"$php\" artisan config:cache " \
+                "&& \"$php\" artisan route:clear " \
+                "&& \"$php\" artisan route:cache"
 }
 
 sync() {
@@ -143,6 +153,7 @@ sync() {
         --exclude='/.github' \
         --exclude='/deploy.*' \
         --exclude='/docker-compose.yml' \
+        --exclude='/docker-compose.override.yml' \
         --exclude='/install.sh' \
         --exclude='/migrate_*' \
         --exclude='/phpunit.xml' \
@@ -220,7 +231,7 @@ for site in "${sites[@]}"; do
         composer_path="${config[3]}"
     fi
 
-    deploysingle "${config[0]}" "${config[1]}" "${config[2]}" "${composer_path}" ${quiet} ${skip} ${with_migrations}
+    deploysingle "${config[0]}" "${config[1]}" "${config[2]}" "${composer_path}" ${quiet} ${skip} ${with_migrations} "${config[4]:-php}"
 
     skip=1
 done

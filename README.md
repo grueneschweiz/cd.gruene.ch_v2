@@ -20,12 +20,9 @@ design.
 1. Install [Docker Engine](https://docs.docker.com/engine/install/) with the
    [compose plugin](https://docs.docker.com/compose/install/). The scripts use
    `docker compose`, not the old `docker-compose`.
-   On Linux:
-   - Add your user to the `docker` group (`sudo usermod -aG docker $USER`) and
-     **reboot**. Logging out is often not enough, as the desktop session keeps the
-     old groups. Check with `id` that `docker` is listed.
-   - Your user should have uid/gid 1000. The containers run as uid 1000 and
-     the repo is bind-mounted, so any other uid causes permission problems.
+   On Linux, add your user to the `docker` group (`sudo usermod -aG docker $USER`)
+   and **reboot**. Logging out is often not enough, as the desktop session keeps
+   the old groups. Check with `id` that `docker` is listed.
 2. Clone this repo `git clone https://github.com/grueneschweiz/cd.gruene.ch_v2`
 3. `cd` into the folder containing the repo
 4. Add the proprietary files (see below), as the tests and image generation

@@ -49,16 +49,40 @@ function escapeForCharClass(chars) {
 }
 
 /**
+ * Cost of a line that can't be justified within maxGapFactor and is left
+ * aligned in the middle of a paragraph, if it is empty. It dominates the
+ * stretching costs. A ragged line costs less, the fuller it is, and a
+ * nearly empty line costs most: two slightly ragged lines look better than
+ * a lone short word.
+ */
+const raggedPenalty = 1000;
+
+function raggedCost(slack, maxWidth) {
+    const empty = slack / maxWidth;
+
+    return raggedPenalty * (0.2 + 2 * empty * empty);
+}
+
+/**
+ * Cost of a line that ends after a hyphen. Small: a hyphen break is fine,
+ * but not to save a little stretching.
+ */
+const hyphenPenalty = 2;
+
+/**
  * Break the text into lines of at most maxWidth and justify them.
  *
  * - '\n' starts a new paragraph
  * - words are separated by spaces and tabs only: no-break spaces (e.g.
  *   before French punctuation) keep words together
+ * - a line may also end after the hyphen of a compound (Klima-Initiative)
+ *   or at a soft hyphen (U+00AD), which is then drawn as '-'
  * - a paragraph gets as many lines as with greedy breaking, but the breaks
  *   are balanced, so the gaps are stretched evenly (minimum raggedness)
  * - the last line of a paragraph and lines with a single word are left aligned
  * - a line is left aligned as well, if justifying would stretch the gaps
- *   beyond maxGapFactor times the width of a space
+ *   beyond maxGapFactor times the width of a space. The breaks avoid such
+ *   lines, and prefer nearly full ones, where they can't be avoided.
  * - a word wider than maxWidth gets a line of its own and sets overflow
  *
  * @param {string} text
@@ -94,17 +118,24 @@ export function layoutJustified(text, maxWidth, measure, {maxGapFactor = 3} = {}
             continue;
         }
 
-        const measured = words.map(word => ({text: word, width: widthOf(word)}));
+        const pieces = words.flatMap(word => splitWord(word).map((piece, index) => ({
+            text: piece.text,
+            width: widthOf(piece.text),
+            attached: index > 0,
+            // added at the line end, if the line breaks after this piece
+            breakWidth: piece.softHyphen ? widthOf('-') : 0,
+        })));
 
-        if (measured.some(word => word.width > maxWidth)) {
+        if (pieces.some(piece => piece.width > maxWidth)) {
             overflow = true;
         }
 
-        const ranges = balancedBreaks(measured, maxWidth, spaceWidth);
+        const ranges = balancedBreaks(pieces, maxWidth, spaceWidth, maxGapFactor);
 
         ranges.forEach(([start, end], index) => {
             const paragraphEnd = index === ranges.length - 1;
-            lines.push(makeLine(measured.slice(start, end), maxWidth, spaceWidth, maxGapFactor, paragraphEnd));
+            const brokenWord = !!pieces[end]?.attached;
+            lines.push(makeLine(pieces.slice(start, end), maxWidth, spaceWidth, maxGapFactor, paragraphEnd, brokenWord));
         });
     }
 
@@ -117,64 +148,120 @@ export function layoutJustified(text, maxWidth, measure, {maxGapFactor = 3} = {}
 }
 
 /**
- * Break a paragraph greedily: as many words per line as possible.
+ * Split a word after the hyphens of a compound: Klima-Initiative ->
+ * ['Klima-', 'Initiative']. Only between letters, with at least two
+ * letters on each side, so 2020-2024, E-Bike or -5 stay together.
  *
- * @returns {number[][]} [start, end) word indices per line
+ * @param {string} word
+ * @returns {string[]}
  */
-function greedyBreaks(words, maxWidth, spaceWidth) {
+export function splitAtHyphens(word) {
+    return word.split(/(?<=\p{L}{2}-)(?=\p{L}{2})/u);
+}
+
+/**
+ * Split a word at its soft hyphens (U+00AD) and after the hyphens of a
+ * compound.
+ *
+ * @param {string} word
+ * @returns {{text: string, softHyphen: boolean}[]} softHyphen: a soft
+ *     hyphen follows the piece
+ */
+export function splitWord(word) {
+    const parts = word.split('\u00AD').filter(part => part.length);
+
+    return parts.flatMap((part, index) => {
+        const pieces = splitAtHyphens(part).map(text => ({text, softHyphen: false}));
+        pieces[pieces.length - 1].softHyphen = index < parts.length - 1;
+        return pieces;
+    });
+}
+
+/**
+ * Break a paragraph greedily: as many pieces per line as possible.
+ *
+ * @returns {number[][]} [start, end) piece indices per line
+ */
+function greedyBreaks(pieces, maxWidth, spaceWidth) {
     const ranges = [];
     let start = 0;
     let width = 0;
 
-    words.forEach((word, index) => {
+    pieces.forEach((piece, index) => {
         if (index === start) {
-            width = word.width;
+            width = piece.width;
             return;
         }
 
-        if (width + spaceWidth + word.width > maxWidth) {
+        const added = (piece.attached ? 0 : spaceWidth) + piece.width;
+        const hyphen = pieces[index + 1]?.attached ? piece.breakWidth : 0;
+
+        if (width + added + hyphen > maxWidth) {
             ranges.push([start, index]);
             start = index;
-            width = word.width;
+            width = piece.width;
         } else {
-            width += spaceWidth + word.width;
+            width += added;
         }
     });
 
-    ranges.push([start, words.length]);
+    ranges.push([start, pieces.length]);
 
     return ranges;
 }
 
 /**
  * Break a paragraph into the same number of lines as greedy breaking, but
- * minimize the stretching of the justified lines (dynamic programming).
- * The last line is free: it is left aligned.
+ * with minimal cost (dynamic programming): few ragged lines (see
+ * raggedCost), then evenly stretched gaps. The last line is free: it is
+ * left aligned.
  *
- * @returns {number[][]} [start, end) word indices per line
+ * @returns {number[][]} [start, end) piece indices per line
  */
-function balancedBreaks(words, maxWidth, spaceWidth) {
-    const greedy = greedyBreaks(words, maxWidth, spaceWidth);
+function balancedBreaks(pieces, maxWidth, spaceWidth, maxGapFactor) {
+    const greedy = greedyBreaks(pieces, maxWidth, spaceWidth);
+    const n = pieces.length;
+
+    const prefix = [0];
+    const spaces = [0]; // spaces[k]: number of spaces before pieces [1, k)
+    pieces.forEach((piece, index) => {
+        prefix.push(prefix[index] + piece.width);
+        spaces.push(spaces[index] + (index > 0 && !piece.attached ? 1 : 0));
+    });
+
+    const gapsOf = (i, j) => spaces[j] - spaces[i + 1];
+    // including the hyphen, if the line ends at a soft hyphen
+    const naturalWidth = (i, j) => prefix[j] - prefix[i] + spaceWidth * gapsOf(i, j)
+        + (pieces[j]?.attached ? pieces[j - 1].breakWidth : 0);
+    // a single piece always gets its line, even if it is too wide
+    const fits = (i, j) => j - i === 1 || naturalWidth(i, j) <= maxWidth;
+
+    const lineCost = (i, j) => {
+        const slack = Math.max(0, maxWidth - naturalWidth(i, j));
+        const gaps = gapsOf(i, j);
+        const hyphen = pieces[j]?.attached ? hyphenPenalty : 0;
+
+        if (!gaps) {
+            // can't be justified: fine, if it is (almost) full
+            return hyphen + (slack > spaceWidth * maxGapFactor ? raggedCost(slack, maxWidth) : 0);
+        }
+
+        const stretch = slack / (gaps * spaceWidth);
+
+        if (1 + stretch > maxGapFactor) {
+            return hyphen + raggedCost(slack, maxWidth);
+        }
+
+        return hyphen + stretch ** 3;
+    };
+
     const lineCount = greedy.length;
-    const n = words.length;
 
     if (lineCount === 1) {
         return greedy;
     }
 
-    const prefix = [0];
-    words.forEach(word => prefix.push(prefix[prefix.length - 1] + word.width));
-
-    const naturalWidth = (i, j) => prefix[j] - prefix[i] + spaceWidth * (j - i - 1);
-    // a single word always gets its line, even if it is too wide
-    const fits = (i, j) => j - i === 1 || naturalWidth(i, j) <= maxWidth;
-    const badness = (i, j) => {
-        const slack = Math.max(0, maxWidth - naturalWidth(i, j));
-        const gaps = Math.max(1, j - i - 1);
-        return (slack / (gaps * spaceWidth)) ** 3;
-    };
-
-    // cost[k][j]: words [0, j) set in k justified lines
+    // cost[k][j]: pieces [0, j) set in k lines that aren't the last one
     const cost = Array.from({length: lineCount}, () => new Array(n + 1).fill(Infinity));
     const from = Array.from({length: lineCount}, () => new Array(n + 1).fill(-1));
     cost[0][0] = 0;
@@ -182,7 +269,7 @@ function balancedBreaks(words, maxWidth, spaceWidth) {
     for (let k = 1; k < lineCount; k++) {
         for (let j = k; j < n; j++) {
             for (let i = j - 1; i >= k - 1 && fits(i, j); i--) {
-                const total = cost[k - 1][i] + badness(i, j);
+                const total = cost[k - 1][i] + lineCost(i, j);
 
                 if (total < cost[k][j]) {
                     cost[k][j] = total;
@@ -192,7 +279,7 @@ function balancedBreaks(words, maxWidth, spaceWidth) {
         }
     }
 
-    // the last line takes the remaining words
+    // the last line takes the remaining pieces
     let bestStart = -1;
     let bestCost = Infinity;
 
@@ -219,7 +306,32 @@ function balancedBreaks(words, maxWidth, spaceWidth) {
     return ranges;
 }
 
-function makeLine(words, maxWidth, spaceWidth, maxGapFactor, paragraphEnd) {
+/**
+ * Set the pieces of a line. Pieces of a compound are joined into one word.
+ * If the line ends inside a word at a soft hyphen, a '-' is added.
+ */
+function makeLine(pieces, maxWidth, spaceWidth, maxGapFactor, paragraphEnd, brokenWord) {
+    const words = [];
+
+    pieces.forEach(piece => {
+        const last = words[words.length - 1];
+
+        if (piece.attached && last) {
+            last.text += piece.text;
+            last.width += piece.width;
+        } else {
+            words.push({text: piece.text, width: piece.width});
+        }
+    });
+
+    const lastPiece = pieces[pieces.length - 1];
+
+    if (brokenWord && lastPiece.breakWidth) {
+        const last = words[words.length - 1];
+        last.text += '-';
+        last.width += lastPiece.breakWidth;
+    }
+
     const wordsWidth = words.reduce((sum, word) => sum + word.width, 0);
     const naturalWidth = wordsWidth + spaceWidth * (words.length - 1);
 
@@ -288,6 +400,84 @@ export function fitSingleLine(text, maxWidth, measureAt, {maxSize, minSize = 0})
     }
 
     return {size, fits: true};
+}
+
+/**
+ * Font size and lines of a name: one line, if it fits at breakScale or
+ * more of maxSize, else two balanced lines, broken at a space. Both lines
+ * get the same size.
+ *
+ * Two lines are only used, if they fit and give a larger size than one
+ * line (or one line doesn't fit either).
+ *
+ * @param {string} text
+ * @param {number[]} lineWidths max width of the first and the second line
+ * @param {function(string, number): number} measureAt width of the text at the given font size
+ * @param {{
+ *     maxSize: number,
+ *     breakScale: number,
+ *     minSize?: number,
+ *     minSizeTwoLines?: number,
+ *     lineCount?: number
+ * }} options
+ *     minSize: of a single line, minSizeTwoLines: of two lines,
+ *     lineCount: 1 or 2 to skip the decision (a name without a space
+ *     always gets one line)
+ * @returns {{lines: string[], size: number, fits: boolean}}
+ */
+export function fitName(text, lineWidths, measureAt, {maxSize, breakScale, minSize = 0, minSizeTwoLines = minSize, lineCount}) {
+    if (!text) {
+        return {lines: [], size: maxSize, fits: true};
+    }
+
+    const words = text.split(/\s+/).filter(word => word.length);
+    const oneLine = () => ({lines: [text], ...fitSingleLine(text, lineWidths[0], measureAt, {maxSize, minSize})});
+
+    if (words.length < 2 || lineCount === 1) {
+        return oneLine();
+    }
+
+    const twoLines = splitName(words, lineWidths, measureAt, {maxSize, minSize: minSizeTwoLines});
+
+    if (lineCount === 2) {
+        return twoLines;
+    }
+
+    const single = oneLine();
+
+    if (single.fits && single.size >= breakScale * maxSize) {
+        return single;
+    }
+
+    if (twoLines.fits !== single.fits) {
+        return twoLines.fits ? twoLines : single;
+    }
+
+    return twoLines.size > single.size ? twoLines : single;
+}
+
+/**
+ * The best break of a name into two lines: the largest size, and the most
+ * balanced lines, if several breaks fit at maxSize.
+ */
+function splitName(words, lineWidths, measureAt, {maxSize, minSize}) {
+    let best = null;
+
+    for (let k = 1; k < words.length; k++) {
+        const lines = [words.slice(0, k).join(' '), words.slice(k).join(' ')];
+        // how full the fuller line is at maxSize
+        const fill = Math.max(...lines.map((line, index) => measureAt(line, maxSize) / lineWidths[index]));
+
+        if (!best || fill < best.fill) {
+            best = {lines, fill};
+        }
+    }
+
+    const size = Math.min(maxSize, maxSize / best.fill);
+
+    return size < minSize
+        ? {lines: best.lines, size: minSize, fits: false}
+        : {lines: best.lines, size, fits: true};
 }
 
 /**

@@ -7,6 +7,8 @@ const state = () => ({
     name: '',
     subline: '',
     textFits: true,
+    /** why the text doesn't fit, see BannerEngine.getTextMisfit() */
+    textMisfit: null,
     showBubble: true,
     /** see BubbleLanguages; preset from the logo, see MBubbleBlock */
     bubbleLang: null,
@@ -22,6 +24,7 @@ const getters = {
     getName: state => state.name,
     getSubline: state => state.subline,
     getTextFits: state => state.textFits,
+    getTextMisfit: state => state.textMisfit,
     getShowBubble: state => state.showBubble,
     getBubbleLang: state => state.bubbleLang,
     getBubble: state => state.bubble,
@@ -34,6 +37,7 @@ const mutations = {
     setName: (state, name) => state.name = name,
     setSubline: (state, subline) => state.subline = subline,
     setTextFits: (state, fits) => state.textFits = fits,
+    setTextMisfit: (state, misfit) => state.textMisfit = misfit,
     setShowBubble: (state, show) => state.showBubble = show,
     setBubbleLang: (state, lang) => state.bubbleLang = lang,
     setBubble: (state, bubble) => state.bubble = bubble,
@@ -46,6 +50,7 @@ const actions = {
     setName: ({commit}, name) => commit('setName', name),
     setSubline: ({commit}, subline) => commit('setSubline', subline),
     setTextFits: ({commit}, fits) => commit('setTextFits', fits),
+    setTextMisfit: ({commit}, misfit) => commit('setTextMisfit', misfit),
     setShowBubble: ({commit}, show) => commit('setShowBubble', show),
     setBubbleLang: ({commit}, lang) => commit('setBubbleLang', lang),
     setBubble: ({commit}, bubble) => commit('setBubble', bubble),

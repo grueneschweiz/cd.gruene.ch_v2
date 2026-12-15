@@ -9,7 +9,7 @@ import {fitFontScale} from "../misc/TextLayout";
  * The magenta banner of the campaign post.
  *
  * Shrinks the text (down to BannerText.minScale), if the banner doesn't fit
- * between the logo and the bubble. Triggers '_bannerGeometry', so the bubble
+ * between the logo and the bubble, or a word is wider than the column. Triggers '_bannerGeometry', so the bubble
  * can follow the banner.
  */
 export default class BannerEngine extends DraggableSubEngine {
@@ -64,6 +64,23 @@ export default class BannerEngine extends DraggableSubEngine {
 
     getTextFitsImage() {
         return this._scaleFits && this._element.fits;
+    }
+
+    /**
+     * Why the text doesn't fit, so the user knows what to change:
+     * 'word' (a word is wider than the banner), 'height' (the banner is
+     * too high for the format), 'name', 'subline' or null if it fits.
+     */
+    getTextMisfit() {
+        if (this._element.misfit === 'word') {
+            return 'word';
+        }
+
+        if (!this._scaleFits) {
+            return 'height';
+        }
+
+        return this._element.misfit;
     }
 
     _drawElement(forceRepaint = false) {
@@ -148,10 +165,11 @@ export default class BannerEngine extends DraggableSubEngine {
             return;
         }
 
+        // a word wider than the column shrinks the text as well
         const fits = scale => {
             const layout = this._element.measure(scale);
 
-            return !layout.height || this._limits(layout).fits;
+            return !layout.height || (this._limits(layout).fits && !layout.overflow);
         };
 
         const {scale, fits: scaleFits} = fitFontScale(fits, {min: BannerText.minScale});

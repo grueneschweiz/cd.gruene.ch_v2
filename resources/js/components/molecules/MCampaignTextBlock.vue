@@ -54,7 +54,7 @@
         </div>
 
         <div v-if="!textFits" class="alert alert-warning mt-2 mb-0" role="alert">
-            {{$t('images.campaign.tooMuchText')}}
+            {{$t(misfitMessage)}}
         </div>
     </div>
 </template>
@@ -117,6 +117,16 @@
 
             textFits() {
                 return this.$store.getters['campaign/getTextFits'];
+            },
+
+            misfitMessage() {
+                const messages = {
+                    word: 'images.campaign.tooLongWord',
+                    name: 'images.campaign.tooLongName',
+                    subline: 'images.campaign.tooLongSubline',
+                };
+
+                return messages[this.$store.getters['campaign/getTextMisfit']] || 'images.campaign.tooMuchText';
             },
         },
 

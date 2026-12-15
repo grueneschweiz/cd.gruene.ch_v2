@@ -112,14 +112,13 @@ the route.
 - **Feature flag:** the page and its menu entry are hidden unless
   `APP_FEATURE_CAMPAIGN_POST=true` is set in `.env`. After changing it on the
   server, run `php artisan config:cache` (deploy.sh does that on deploy).
-- The subline is set in SanukOT-Light for now (marked `TEST` in
-  `CampaignConstants.js` and `fonts.blade.php`), so `SanukOT-Light.otf` must be
-  on the server too, next to SanukOT-Regular.
+- The quote uses SanukOT-Regular and the subline SanukOT-Light. Both are in
+  `proprietary.tar.gz.enc` since 2026-12-09 and must be on the server.
 
 - Run the migration (`deploy.sh -m`).
-- `deploy.sh` syncs `storage/app/fonts` with `--delete`. Deploy only from a machine
-  that has all the real fonts, otherwise the fonts on the server are deleted.
-- `buildassets` calls `yarn`, which the current `node:lts` image doesn't include.
+- `deploy.sh` syncs `storage/app/fonts` and `storage/app/vector_logo_templates`
+  with `--delete`. Deploy only from a machine where `proprietary.tar.gz.enc` is
+  unpacked, otherwise these files are deleted on the server.
   Use `npx --yes yarn@1.22.22` instead.
 
 ## Next steps

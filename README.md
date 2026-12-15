@@ -116,14 +116,14 @@ We use actions to test the application.
 
 ### Testing
 
-See the Github Action [`.github/workflows/tests.yml`](.github/workflows/tests.yml).
+See the Github Action [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 #### `proprietary.tar.gz.enc`
 The tests rely on the proprietary fonts. Bundle them using the following 
 command (executed in the project root):
 ```
 tar -zcv \
-    storage/app/fonts \ 
+    storage/app/fonts \
     storage/app/vector_logo_templates \
     | openssl enc \
       -e -aes256 \
@@ -132,7 +132,7 @@ tar -zcv \
       -pass file:proprietary.key \
       -out proprietary.tar.gz.enc
 ```
-The files will be automatically decrypted by the  `Add proprietary files` step (cf. `.github/workflows/tests.yml`).
+The files will be automatically decrypted by the `Add proprietary files` step (cf. `.github/workflows/ci.yml`).
 The key is stored as a 
 [repository secret](https://docs.github.com/en/actions/reference/encrypted-secrets#creating-encrypted-secrets-for-a-repository). 
 

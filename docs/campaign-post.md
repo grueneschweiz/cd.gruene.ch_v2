@@ -1,6 +1,6 @@
 # Wahlkampf-Post (campaign post): status
 
-Branch: `feat/campaign-post` · Last updated: 2026-12-08
+Merged in #150, behind `APP_FEATURE_CAMPAIGN_POST` · Last updated: 2026-12-15
 
 A separate page for the 2027 elections. Candidates make social media posts in the
 campaign layout: their photo, the white logo top left, a magenta banner rotated by
@@ -127,12 +127,8 @@ the route.
 2. ~~Formats and descriptions~~: replaced by the format tiles (see above).
    - Check the FR and EN texts of the new form.
    - Decide whether 3:4 should also be offered in the editor.
-3. **Testing the download.**
-   - Generate, upload and download in every format. The result must be exactly
-     1080 × height.
-   - Check the PNG and JPEG output.
-   - Check that the post doesn't show up for another user in the gallery or in
-     search, and that a direct link returns 403 for them.
+3. ~~Testing the download~~: done (all formats, PNG and JPEG, privacy of saved
+   posts).
 
 ### Open questions and ideas
 

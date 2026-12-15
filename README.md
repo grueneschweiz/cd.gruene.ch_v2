@@ -17,40 +17,52 @@ design.
 ... is cool, simple and helps to make the 🌍 a better place 🤩
 
 ### Getting started
-1. Install [docker](https://store.docker.com/search?offering=community&type=edition)
-   and [docker compose](https://docs.docker.com/compose/install/).
+1. Install [Docker Engine](https://docs.docker.com/engine/install/) with the
+   [compose plugin](https://docs.docker.com/compose/install/). The scripts use
+   `docker compose`, not the old `docker-compose`.
+   On Linux, add your user to the `docker` group (`sudo usermod -aG docker $USER`)
+   and **reboot**. Logging out is often not enough, as the desktop session keeps
+   the old groups. Check with `id` that `docker` is listed.
 2. Clone this repo `git clone https://github.com/grueneschweiz/cd.gruene.ch_v2`
 3. `cd` into the folder containing the repo
-4. Execute `bash install.sh` and have a ☕️ while it installs.
-5. Update the `.env` with your keycloak settings.
-5. Visit [localhost:3000/](http://localhost:3000/) and login.
-6. Enable your account via [phpmyadmin](http://localhost:8010).
-7. As the font used in the corporate design is proprietary, you'll need to get a 
-   licenced copy of the Sanuk font (fat, bold and regular). Store it as follows:
-   ```
-   storage
-     |-- app
-         |-- fonts
-             |-- SanukOT-Bold.otf
-             |-- SanukOT-Fat.otf
-             |-- SanukOT-Regular.otf
-   ```
-   Never commit the font files (`*.otf` is ignored by git).
-8. The indesign templates bundles for the logo suffer the limitations of the
-   proprietary Sanuk font as well. If you've got a licenced copy of the Sanuk 
-   font, we can provide you the bundles. Store them as follows:
-   ```
-   storage
-     |-- app
-         |-- vector_logo_templates_indesign
-             |-- gruene
-                 |-- ...
-             |-- gruene-les-vertes
-                 |-- ...
-             |-- les-vertes
-                 |-- ...
-   ```
+4. Add the proprietary files (see below), as the tests and image generation
+   rely on them.
+5. Execute `bash install.sh` and have a ☕️ while it installs.
+6. Update the `.env` with your Keycloak settings (`KEYCLOAK_*`). You can't log in
+   without them. Ask admin at gruene dot ch for the credentials.
+7. Visit [localhost:3000/](http://localhost:3000/) and log in. On your first
+   login you'll be asked to register, which creates your user.
+8. Enable your account via [phpMyAdmin](http://localhost:8010): in the `users`
+   table, set `enabled` to 1 (and `super_admin` to 1 if you need admin rights).
 
+#### Proprietary files
+The corporate design font Sanuk is proprietary, and so are the InDesign
+template bundles for the logo, which use it. They are never committed (`*.otf`
+is ignored by git).
+
+- **Core developers** get them from the encrypted bundle in the repo: ask for
+  `proprietary.key` and unpack it as described in
+  [`proprietary.tar.gz.enc`](#proprietarytargzenc).
+- **Everyone else** needs a licensed copy of Sanuk. If you've got one, we can
+  provide you the logo template bundles.
+
+They go here:
+```
+storage
+  |-- app
+      |-- fonts
+      |   |-- SanukOT-Bold.otf
+      |   |-- SanukOT-Fat.otf
+      |   |-- SanukOT-Light.otf
+      |   |-- SanukOT-Regular.otf
+      |-- vector_logo_templates
+          |-- gruene
+              |-- ...
+          |-- gruene-les-vertes
+              |-- ...
+          |-- les-vertes
+              |-- ...
+```
 
 ### The Stack
 Using a Lamp stack on docker, the tool is built with [Laravel](https://laravel.com/).

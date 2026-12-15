@@ -31,15 +31,26 @@ existing editor and its style sets are unchanged.
   It can be dragged and zoomed.
 - **Quote:**
   - Set in SanukOT-Regular, justified, with the last line left-aligned.
+  - Line breaks are balanced. A line whose word gaps would exceed 4 spaces
+    (`BannerText.maxGapFactor`) is left-aligned. The breaks avoid such lines, and
+    prefer nearly full ones where long words make them unavoidable. There is no
+    automatic hyphenation (decided 2026-12-15), but lines may break after the
+    hyphen of a compound (Klima-Initiative) and at soft hyphens (U+00AD).
+  - A word wider than the column shrinks the quote as well (down to 75 %).
   - «» are added automatically unless the user typed them.
   - Limited to 180 characters, with a counter inside the field.
 - **Text fields** have no labels: each looks like the poster element it fills
   and carries a small tag inside (counter, "Name", "2. Zeile", "Copyright").
   - The text shrinks automatically, down to 75 %, when the banner would not fit.
-- **Name and optional second line:** set in SanukBold capitals. Each line shrinks
-  on its own to fit the width. The second line is limited to 38 characters and
-  never gets smaller than about 26 px on a 1080 px image
-  (`BannerText.minSublineScale`).
+- **Name and optional second line:** set in SanukBold capitals. Each shrinks
+  on its own to fit the width.
+  - The name shrinks on one line down to 80 % (`BannerText.nameBreakScale`). If
+    it would need to get smaller, it breaks at a space into two balanced lines
+    with one shared size, down to 60 % (`minNameScaleTwoLines`). The second name
+    line makes room for the bubble. A name without a space stays on one line
+    and shrinks down to 40 %.
+  - The second line (subline) is limited to 38 characters and never gets smaller
+    than about 26 px on a 1080 px image (`BannerText.minSublineScale`).
 - **Banner:** grows with the text and can be dragged up and down. It is kept
   between the logo and the bottom edge, and its lower left corner can be lifted
   at most to 1/4 of the image height (`Banner.maxLiftFactor`).

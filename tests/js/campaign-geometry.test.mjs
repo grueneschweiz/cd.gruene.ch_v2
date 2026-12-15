@@ -38,11 +38,11 @@ const near = (actual, expected, tolerance, message) => assert.ok(
  * Banner at its lowest position with a quote of lineCount lines, a name and
  * the bubble in the given language.
  */
-function scene({width, height, bleed = 0, lang = 'de', lineCount = 5, hasSubline = false, scale = 1, withBubble = true}) {
+function scene({width, height, bleed = 0, lang = 'de', lineCount = 5, hasSubline = false, scale = 1, withBubble = true, nameLines}) {
     const bubble = withBubble
         ? bubbleLayout({width, height, bleed, shape: BubbleShapes[lang], aspect: aspects[lang]})
         : null;
-    const layout = bannerLayout({width, bleed, scale, lineCount, hasName: true, hasSubline, bubble});
+    const layout = bannerLayout({width, bleed, scale, lineCount, hasName: true, hasSubline, nameLines, bubble});
     const logo = logoRect({logoWidth: width / 4, logoHeight: width / 9, width, bleed});
     const limits = bannerLimits({
         width,
@@ -101,6 +101,31 @@ test('subline and missing parts change the height', () => {
     assert.ok(withSubline.sublineBaseline > withSubline.nameBaseline);
     assert.ok(quoteOnly.height < nameOnly.height);
     assert.equal(nothing.height, 0);
+});
+
+test('a name on two lines makes the banner taller and moves the subline down', () => {
+    const base = {width: 1000, scale: 1, lineCount: 3, hasName: true, hasSubline: true};
+    const one = bannerMetrics(base);
+    const two = bannerMetrics({...base, nameLines: 2});
+    const twoSmaller = bannerMetrics({...base, nameLines: 2, nameLineSize: 30});
+
+    assert.equal(one.nameBaselines.length, 1);
+    assert.equal(one.nameBaseline, one.nameBaselines[0]);
+
+    assert.equal(two.nameBaselines.length, 2);
+    assert.equal(two.nameBaseline, one.nameBaseline);
+    const pitch = 1.15 * 49.2;
+    near(two.nameBaselines[1] - two.nameBaselines[0], pitch, 1e-9);
+    near(two.sublineBaseline - one.sublineBaseline, pitch, 1e-9);
+    near(two.height - one.height, pitch, 1e-9);
+
+    // the pitch follows the size of the name
+    near(twoSmaller.nameBaselines[1] - twoSmaller.nameBaselines[0], 1.15 * 30, 1e-9);
+    assert.equal(twoSmaller.nameLineSize, 30);
+
+    const none = bannerMetrics({...base, nameLines: 0});
+    assert.equal(none.nameBaseline, null);
+    assert.deepEqual([...none.nameBaselines], []);
 });
 
 test('the banner block covers the canvas after the rotation', () => {
@@ -185,6 +210,16 @@ test('the name gets narrower beside the bubble', () => {
     // the right end of the name stays left of the bubble
     const end = toImage(banner, layout.startU + layout.nameWidth, layout.nameBaseline);
     assert.ok(end.x < bubble.x + bubble.shape.tipX * bubble.width);
+});
+
+test('the second name line gets narrower beside the bubble', () => {
+    const [width, height] = formats.instaPost;
+    const {layout} = scene({width, height, nameLines: 2});
+
+    assert.equal(layout.nameWidths.length, 2);
+    assert.equal(layout.nameWidths[0], layout.nameWidth);
+    assert.ok(layout.nameWidths[1] <= layout.nameWidths[0]);
+    assert.ok(layout.nameWidths[1] < layout.textWidth);
 });
 
 test('the tail never reaches the quote', () => {

@@ -277,6 +277,7 @@ export default {
 
         onDrawn() {
             this.$store.dispatch('campaign/setTextFits', this.engine.getTextFitsImage());
+            this.$store.dispatch('campaign/setTextMisfit', this.engine.getTextMisfit());
             this.$store.dispatch(`${canvasNamespace}/setScaleUpLimit`, this.engine.getScaleUpLimit());
         },
 

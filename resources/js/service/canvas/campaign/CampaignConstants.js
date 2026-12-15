@@ -48,8 +48,20 @@ export const BannerText = {
     maxGapFactor: 4,
     /** The quote shrinks down to this scale, if the banner does not fit */
     minScale: 0.75,
-    /** The name shrinks down to this fraction of its size */
+    /** A name without a space shrinks down to this fraction of its size */
     minNameScale: 0.4,
+    /**
+     * A name that would have to shrink below this fraction of its size on
+     * one line is set on two lines instead (if it has a space).
+     */
+    nameBreakScale: 0.8,
+    /** A name on two lines shrinks down to this fraction of its size */
+    minNameScaleTwoLines: 0.6,
+    /**
+     * Distance between the baselines of a name on two lines, relative to
+     * the name's font size. Leaves room for umlauts on capitals.
+     */
+    nameLinePitch: 1.15,
     /**
      * The subline shrinks down to this fraction of its unscaled size (not
      * of the size after the quote shrank), so it stays legible: about

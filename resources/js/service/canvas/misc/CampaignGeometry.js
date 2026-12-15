@@ -68,10 +68,21 @@ export function rotatedEdgeY({originX, originY, height}, x, edge = 'top') {
 /**
  * Vertical metrics of the banner in the banner frame
  *
- * @param {{width: number, scale: number, lineCount: number, hasName: boolean, hasSubline: boolean}} params
+ * @param {{
+ *     width: number,
+ *     scale: number,
+ *     lineCount: number,
+ *     hasName: boolean,
+ *     hasSubline: boolean,
+ *     nameLines?: number,
+ *     nameLineSize?: number
+ * }} params
  *     width: visible image width
+ *     nameLines: lines of the name (0, 1 or 2), default: 1 if hasName
+ *     nameLineSize: font size of a name on two lines, for the line pitch.
+ *         Default: the name's full size.
  */
-export function bannerMetrics({width, scale, lineCount, hasName, hasSubline}) {
+export function bannerMetrics({width, scale, lineCount, hasName, hasSubline, nameLines, nameLineSize}) {
     const fontSize = BannerText.quoteSizeFactor * width * scale;
     const pitch = BannerText.linePitch * fontSize;
     const first = BannerText.firstBaseline * fontSize;
@@ -83,18 +94,25 @@ export function bannerMetrics({width, scale, lineCount, hasName, hasSubline}) {
     const sublineFontSize = nameFontSize * BannerText.sublineSizeRatio;
 
     let cursor = lastQuoteBaseline;
-    let nameBaseline = null;
+    const nameBaselines = [];
     let sublineBaseline = null;
+    const nameLineCount = nameLines ?? (hasName ? 1 : 0);
 
-    if (hasName) {
-        nameBaseline = cursor === null ? first : cursor + BannerText.nameBaselineGap * fontSize;
-        cursor = nameBaseline;
+    for (let i = 0; i < nameLineCount; i++) {
+        if (i > 0) {
+            cursor += BannerText.nameLinePitch * (nameLineSize ?? nameFontSize);
+        } else {
+            cursor = cursor === null ? first : cursor + BannerText.nameBaselineGap * fontSize;
+        }
+        nameBaselines.push(cursor);
     }
+
+    const hasNameLine = nameBaselines.length > 0;
 
     if (hasSubline) {
         if (cursor === null) {
             sublineBaseline = first;
-        } else if (hasName) {
+        } else if (hasNameLine) {
             sublineBaseline = cursor + BannerText.sublineBaselineGap * fontSize;
         } else {
             sublineBaseline = cursor + BannerText.nameBaselineGap * fontSize;
@@ -114,7 +132,11 @@ export function bannerMetrics({width, scale, lineCount, hasName, hasSubline}) {
         pitch,
         quoteBaselines,
         nameFontSize,
-        nameBaseline,
+        /** first baseline of the name, or null */
+        nameBaseline: nameBaselines[0] ?? null,
+        nameBaselines,
+        /** font size the pitch of a name on two lines was laid out for */
+        nameLineSize: nameLineSize ?? nameFontSize,
         sublineFontSize,
         sublineBaseline,
         height,
@@ -364,12 +386,15 @@ export function lineWidthBesideBubble({originX, bannerHeight, baseline, capHeigh
  *     lineCount: number,
  *     hasName: boolean,
  *     hasSubline: boolean,
+ *     nameLines?: number,
+ *     nameLineSize?: number,
  *     bubble: object|null
  * }} params
  *     bubble: see bubbleLayout()
+ *     nameLines, nameLineSize: see bannerMetrics()
  */
-export function bannerLayout({width, bleed, scale, lineCount, hasName, hasSubline, bubble}) {
-    const metrics = bannerMetrics({width, scale, lineCount, hasName, hasSubline});
+export function bannerLayout({width, bleed, scale, lineCount, hasName, hasSubline, nameLines, nameLineSize, bubble}) {
+    const metrics = bannerMetrics({width, scale, lineCount, hasName, hasSubline, nameLines, nameLineSize});
     const {originX, blockWidth} = bannerExtent({width, bleed, height: metrics.height});
 
     const firstBaseline = metrics.quoteBaselines[0] ?? metrics.nameBaseline ?? metrics.sublineBaseline ?? 0;
@@ -402,6 +427,8 @@ export function bannerLayout({width, bleed, scale, lineCount, hasName, hasSublin
         textWidth,
         overlap,
         nameWidth: besideBubble(metrics.nameBaseline, metrics.nameFontSize),
+        /** max width of each name line */
+        nameWidths: metrics.nameBaselines.map(baseline => besideBubble(baseline, metrics.nameFontSize)),
         sublineWidth: besideBubble(metrics.sublineBaseline, metrics.sublineFontSize),
     };
 }

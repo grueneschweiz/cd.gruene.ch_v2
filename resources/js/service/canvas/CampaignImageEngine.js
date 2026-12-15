@@ -128,6 +128,13 @@ export default class CampaignImageEngine extends BaseImageEngine {
         }
     }
 
+    /**
+     * @see BannerEngine.getTextMisfit()
+     */
+    getTextMisfit() {
+        return this._bannerEngine.getTextMisfit();
+    }
+
     _foregroundEngine() {
         return this._bannerEngine;
     }

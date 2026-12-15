@@ -36,6 +36,16 @@
       "allowedVersions": "<=5.106.2"
     },
     {
+      "description": "Keep the php image on the version production (cyon) runs; raise it together with the server",
+      "matchPackageNames": [
+        "php"
+      ],
+      "matchDatasources": [
+        "docker"
+      ],
+      "allowedVersions": "<8.6"
+    },
+    {
       "description": "Bundle all minor updates into one PR",
       "matchUpdateTypes": [
         "minor"

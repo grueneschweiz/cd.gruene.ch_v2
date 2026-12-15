@@ -8,7 +8,7 @@
     ],
     "license": "MIT",
     "require": {
-        "php": "^8.3",
+        "php": "^8.5",
         "ext-imagick": "*",
         "ext-intl": "*",
         "ext-mbstring": "*",
@@ -34,7 +34,17 @@
     "config": {
         "optimize-autoloader": true,
         "preferred-install": "dist",
-        "sort-packages": true
+        "sort-packages": true,
+        "platform": {
+            "php": "8.5"
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-2q83-1815-s24b": "TCPDF 6 follows redirects for remote resources; we only pass image data streams. Remove when moving to TCPDF 7."
+                }
+            }
+        }
     },
     "extra": {
         "laravel": {

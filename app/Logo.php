@@ -111,7 +111,7 @@ class Logo extends Model
      */
     public function getRelPath(
         string $color = \App\Logo\Logo::LOGO_COLOR_DARK,
-        int    $width = null
+        ?int   $width = null
     ): string
     {
         if (!$width) {

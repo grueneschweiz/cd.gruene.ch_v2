@@ -45,8 +45,8 @@ abstract class UploadStrategy
      */
     public function __construct(
         array $allowedFileExt,
-        string $filename = null,
-        float $allowedFileSize = null
+        ?string $filename = null,
+        ?float $allowedFileSize = null
     ) {
         if (null === $allowedFileSize) {
             $allowedFileSize = (float) config('app.uploads_max_file_size');
@@ -82,7 +82,7 @@ abstract class UploadStrategy
      *
      * @return string
      */
-    protected function getRelTmpPath(string $filename = null)
+    protected function getRelTmpPath(?string $filename = null)
     {
         $relPath = trim(config('app.uploads_dir'), '/');
 

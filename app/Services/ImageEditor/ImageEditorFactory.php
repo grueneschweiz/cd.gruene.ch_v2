@@ -15,8 +15,8 @@ class ImageEditorFactory
         Image $image,
         string $format,
         bool $withBleed = false,
-        int $resolution = null, // required for ImageEditorPdf
-        string $colorProfile = null // for future usage, currently ignored
+        ?int $resolution = null, // required for ImageEditorPdf
+        ?string $colorProfile = null // for future usage, currently ignored
     ): ImageEditor
     {
         return match ($format) {

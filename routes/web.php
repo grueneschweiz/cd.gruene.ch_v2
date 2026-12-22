@@ -234,6 +234,11 @@ Route::get('users/register/sso', 'UserController@register')
     ->middleware(['auth:web-sso'])
     ->name('register-sso-user');
 
+// Replaces the keycloak-web package's register route, which does not save
+// the state that the callback checks.
+Route::get('register', 'Auth\\KeycloakController@register')
+    ->name('keycloak.register');
+
 Route::get( 'users/register/error', 'UserController@registrationError')
     ->name('registration-error');
 

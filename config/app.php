@@ -445,6 +445,10 @@ return [
             'email' => env('CANTON_EMAIL_AR'),
             'lang' => 'de',
         ],
+        'AI' => [
+            'email' => env('CANTON_EMAIL_AI'),
+            'lang' => 'de',
+        ],
         'BS' => [
             'email' => env('CANTON_EMAIL_BS'),
             'lang' => 'de',

@@ -63,7 +63,7 @@ return [
     'routes' => [
         'login' => 'ssologin',
         'logout' => 'logout',
-        'register' => 'register',
+        'register' => false, // see routes/web.php: the package's action does not save the state
         'callback' => 'callback',
     ],
 
